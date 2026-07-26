@@ -2,7 +2,6 @@
 
 Framing: a Principal Front-End Engineer portfolio piece for real-time trading UI work — built as a general-purpose experiment, not tied to one employer or application.
 Focus: real-time data handling, rendering performance, state management under constant updates.
-Excluded: Solana/DeFi specifics (per scope decision).
 
 ---
 
