@@ -34,6 +34,20 @@ describe("createHeartbeatMonitor", () => {
     expect(onTimeout).not.toHaveBeenCalled();
   });
 
+  it("keeps firing onTimeout on a recurring cadence during prolonged silence", () => {
+    const onTimeout = vi.fn();
+    createHeartbeatMonitor({ timeoutMs: 1000, onTimeout });
+
+    vi.advanceTimersByTime(1000);
+    expect(onTimeout).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(1000);
+    expect(onTimeout).toHaveBeenCalledTimes(2);
+
+    vi.advanceTimersByTime(2000);
+    expect(onTimeout).toHaveBeenCalledTimes(4);
+  });
+
   it("stop() prevents any further timeout from firing", () => {
     const onTimeout = vi.fn();
     const monitor = createHeartbeatMonitor({ timeoutMs: 1000, onTimeout });
