@@ -1,15 +1,17 @@
 "use client";
 
 import {
+  AVAILABLE_SYMBOLS,
   ConnectionStatusBadge,
   createBinanceDepthConfig,
+  DEFAULT_SYMBOL,
   OrderBookRow,
   useOrderBookFeed,
   useOrderBookStore,
+  type SymbolInfo,
 } from "@trading-ui-lab/orderbook-zustand";
-import { useMemo } from "react";
-
-const SYMBOL = "BTCUSDT";
+import { useEffect, useMemo, useState } from "react";
+import { SymbolSearch } from "@/components/symbol-search";
 
 // Order book depth is naturally bounded — the full diff stream can carry
 // far more than this, but only the top of the book is ever shown, the same
@@ -33,19 +35,29 @@ function BookColumn({ side }: { side: "bid" | "ask" }) {
   );
 }
 
-export function OrderBookZustandView() {
-  const config = useMemo(() => createBinanceDepthConfig(SYMBOL), []);
+/**
+ * Keyed by symbol from the parent so switching pairs remounts this
+ * entirely — useOrderBookFeed captures its config once on mount (see its
+ * own doc comment), it isn't meant to react to a changed symbol in place.
+ * The store itself is a module-level singleton, so it's reset on mount
+ * too; otherwise the previous symbol's stale levels would render for a
+ * moment under the new symbol's label before real data arrives.
+ */
+function OrderBookLive({ symbol }: { symbol: SymbolInfo }) {
+  const config = useMemo(() => createBinanceDepthConfig(symbol.symbol), [symbol.symbol]);
+
+  useEffect(() => {
+    useOrderBookStore.setState({ connectionState: "disconnected", bids: [], asks: [] });
+  }, [symbol.symbol]);
+
   useOrderBookFeed(config);
   const connectionState = useOrderBookStore((s) => s.connectionState);
   const hasData = useOrderBookStore((s) => s.bids.length > 0 || s.asks.length > 0);
 
   return (
-    <main className="container flex flex-col gap-4 py-8">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold tracking-tight">{SYMBOL} order book — Zustand + selectors</h1>
-        <div aria-live="polite">
-          <ConnectionStatusBadge state={connectionState} />
-        </div>
+    <>
+      <div aria-live="polite">
+        <ConnectionStatusBadge state={connectionState} />
       </div>
 
       {!hasData ? (
@@ -56,6 +68,25 @@ export function OrderBookZustandView() {
           <BookColumn side="ask" />
         </div>
       )}
+    </>
+  );
+}
+
+export function OrderBookZustandView() {
+  const [symbol, setSymbol] = useState<SymbolInfo>(DEFAULT_SYMBOL);
+
+  return (
+    <main className="container flex flex-col gap-4 py-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold tracking-tight">{symbol.label} order book — Zustand + selectors</h1>
+        <SymbolSearch value={symbol} onSelect={setSymbol} />
+      </div>
+
+      <OrderBookLive key={symbol.symbol} symbol={symbol} />
+
+      {AVAILABLE_SYMBOLS.length === 1 ? (
+        <p className="text-xs text-muted-foreground">More pairs coming soon — search currently covers {symbol.label}.</p>
+      ) : null}
     </main>
   );
 }
