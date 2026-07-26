@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Candle, KlineUpdate } from "./binanceKlineFeed";
-import { fetchInitialKlines, getKlineWsUrl, parseBinanceKlineMessage } from "./binanceKlineFeed";
+import { fetchKlines, getKlineWsUrl, parseBinanceKlineMessage } from "./binanceKlineFeed";
 
 export interface UseKlineFeedCallbacks {
   onInitial: (candles: Candle[]) => void;
@@ -28,7 +28,7 @@ export function useKlineFeed(symbol: string, interval: string, callbacks: UseKli
   useEffect(() => {
     let cancelled = false;
 
-    fetchInitialKlines(symbol, interval)
+    fetchKlines(symbol, interval)
       .then((candles) => {
         if (!cancelled) {
           callbacksRef.current.onInitial(candles);

@@ -1,10 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  fetchInitialKlines,
-  getKlineWsUrl,
-  parseBinanceKlineMessage,
-  parseBinanceRestKline,
-} from "./binanceKlineFeed";
+import { fetchKlines, getKlineWsUrl, parseBinanceKlineMessage, parseBinanceRestKline } from "./binanceKlineFeed";
 
 describe("parseBinanceRestKline", () => {
   it("maps a REST kline tuple to a Candle in UTC seconds", () => {
@@ -56,7 +51,7 @@ describe("getKlineWsUrl", () => {
   });
 });
 
-describe("fetchInitialKlines", () => {
+describe("fetchKlines", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -68,15 +63,26 @@ describe("fetchInitialKlines", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    const candles = await fetchInitialKlines("btcusdt", "1m", 50);
+    const candles = await fetchKlines("btcusdt", "1m", { limit: 50 });
 
     expect(fetchMock).toHaveBeenCalledWith("https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=50");
     expect(candles).toEqual([{ time: 1700000000, open: 1, high: 2, low: 0.5, close: 1.5 }]);
   });
 
+  it("includes endTime (in ms, minus 1) when paging backward", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve([]) });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchKlines("BTCUSDT", "1m", { limit: 100, endTime: 1700000000 });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=100&endTime=1699999999999",
+    );
+  });
+
   it("throws when the request fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
 
-    await expect(fetchInitialKlines("BTCUSDT", "1m")).rejects.toThrow("500");
+    await expect(fetchKlines("BTCUSDT", "1m")).rejects.toThrow("500");
   });
 });

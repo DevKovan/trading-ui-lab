@@ -27,9 +27,22 @@ export function getKlineWsUrl(symbol: string, interval: string): string {
   return `${BINANCE_WS_BASE}/${symbol.toLowerCase()}@kline_${interval}`;
 }
 
-export async function fetchInitialKlines(symbol: string, interval: string, limit = 200): Promise<Candle[]> {
-  const url = `${BINANCE_REST_BASE}?symbol=${symbol.toUpperCase()}&interval=${interval}&limit=${limit}`;
-  const response = await fetch(url);
+export interface FetchKlinesOptions {
+  limit?: number;
+  /** Fetch candles strictly before this UTC-seconds time — pagination for scroll-back. */
+  endTime?: number;
+}
+
+export async function fetchKlines(symbol: string, interval: string, options: FetchKlinesOptions = {}): Promise<Candle[]> {
+  const { limit = 200, endTime } = options;
+  const params = new URLSearchParams({ symbol: symbol.toUpperCase(), interval, limit: String(limit) });
+  if (endTime !== undefined) {
+    // Binance's endTime is inclusive and in milliseconds; subtract 1ms so
+    // paging backward from the earliest loaded candle's time never
+    // re-fetches that same candle.
+    params.set("endTime", String(endTime * 1000 - 1));
+  }
+  const response = await fetch(`${BINANCE_REST_BASE}?${params.toString()}`);
   if (!response.ok) {
     throw new Error(`Binance klines request failed with status ${response.status}`);
   }

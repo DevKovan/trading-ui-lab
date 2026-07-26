@@ -14,5 +14,9 @@ export { AVAILABLE_SYMBOLS, DEFAULT_SYMBOL } from "./symbols";
 export type { SymbolInfo } from "./symbols";
 export { useKlineFeed } from "./useKlineFeed";
 export type { UseKlineFeedCallbacks } from "./useKlineFeed";
-export type { Candle, KlineUpdate } from "./binanceKlineFeed";
+export { fetchKlines } from "./binanceKlineFeed";
+export type { Candle, KlineUpdate, FetchKlinesOptions } from "./binanceKlineFeed";
+export { CHART_INTERVALS, DEFAULT_INTERVAL, intervalToSeconds } from "./klineIntervals";
+export type { KlineIntervalInfo } from "./klineIntervals";
+export { toHeikinAshi } from "./heikinAshi";
 
