@@ -12,4 +12,7 @@ export { TokenIcon } from "./TokenIcon";
 export type { TokenIconProps } from "./TokenIcon";
 export { AVAILABLE_SYMBOLS, DEFAULT_SYMBOL } from "./symbols";
 export type { SymbolInfo } from "./symbols";
+export { useKlineFeed } from "./useKlineFeed";
+export type { UseKlineFeedCallbacks } from "./useKlineFeed";
+export type { Candle, KlineUpdate } from "./binanceKlineFeed";
 
