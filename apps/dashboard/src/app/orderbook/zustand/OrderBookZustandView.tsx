@@ -11,6 +11,7 @@ import {
   type SymbolInfo,
 } from "@trading-ui-lab/orderbook-zustand";
 import { useEffect, useMemo, useState } from "react";
+import { OhlcChart } from "@/components/ohlc-chart";
 import { SymbolSearch } from "@/components/symbol-search";
 
 // Order book depth is naturally bounded — the full diff stream can carry
@@ -55,20 +56,23 @@ function OrderBookLive({ symbol }: { symbol: SymbolInfo }) {
   const hasData = useOrderBookStore((s) => s.bids.length > 0 || s.asks.length > 0);
 
   return (
-    <>
-      <div aria-live="polite">
-        <ConnectionStatusBadge state={connectionState} />
+    <div className="min-w-0">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="text-sm font-medium text-muted-foreground">Order book</h2>
+        <div aria-live="polite">
+          <ConnectionStatusBadge state={connectionState} />
+        </div>
       </div>
 
       {!hasData ? (
         <p className="py-12 text-center text-sm text-muted-foreground">Connecting to the live order book…</p>
       ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-4">
           <BookColumn side="bid" />
           <BookColumn side="ask" />
         </div>
       )}
-    </>
+    </div>
   );
 }
 
@@ -78,11 +82,17 @@ export function OrderBookZustandView() {
   return (
     <main className="container flex flex-col gap-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">{symbol.label} order book — Zustand + selectors</h1>
+        <h1 className="text-xl font-semibold tracking-tight">{symbol.label} — Zustand + selectors</h1>
         <SymbolSearch value={symbol} onSelect={setSymbol} />
       </div>
 
-      <OrderBookLive key={symbol.symbol} symbol={symbol} />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
+        <div className="min-w-0">
+          <h2 className="mb-2 text-sm font-medium text-muted-foreground">{symbol.label} · 1m</h2>
+          <OhlcChart key={symbol.symbol} symbol={symbol.symbol} />
+        </div>
+        <OrderBookLive key={symbol.symbol} symbol={symbol} />
+      </div>
 
       {AVAILABLE_SYMBOLS.length === 1 ? (
         <p className="text-xs text-muted-foreground">More pairs coming soon — search currently covers {symbol.label}.</p>
