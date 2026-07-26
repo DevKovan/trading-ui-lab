@@ -1,0 +1,82 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .: {}
+
+  apps/dashboard:
+    dependencies:
+      '@trading-ui-lab/multi-symbol-virtualized':
+        specifier: workspace:*
+        version: link:../../packages/multi-symbol-virtualized
+      '@trading-ui-lab/multi-symbol-windowed':
+        specifier: workspace:*
+        version: link:../../packages/multi-symbol-windowed
+      '@trading-ui-lab/orderbook-canvas':
+        specifier: workspace:*
+        version: link:../../packages/orderbook-canvas
+      '@trading-ui-lab/orderbook-jotai':
+        specifier: workspace:*
+        version: link:../../packages/orderbook-jotai
+      '@trading-ui-lab/orderbook-zustand':
+        specifier: workspace:*
+        version: link:../../packages/orderbook-zustand
+      '@trading-ui-lab/shared-ui':
+        specifier: workspace:*
+        version: link:../../packages/shared-ui
+      '@trading-ui-lab/ws-resilient-socket':
+        specifier: workspace:*
+        version: link:../../packages/ws-resilient-socket
+
+  packages/multi-symbol-virtualized:
+    dependencies:
+      '@trading-ui-lab/shared-ui':
+        specifier: workspace:*
+        version: link:../shared-ui
+      '@trading-ui-lab/ws-resilient-socket':
+        specifier: workspace:*
+        version: link:../ws-resilient-socket
+
+  packages/multi-symbol-windowed:
+    dependencies:
+      '@trading-ui-lab/shared-ui':
+        specifier: workspace:*
+        version: link:../shared-ui
+      '@trading-ui-lab/ws-resilient-socket':
+        specifier: workspace:*
+        version: link:../ws-resilient-socket
+
+  packages/orderbook-canvas:
+    dependencies:
+      '@trading-ui-lab/shared-ui':
+        specifier: workspace:*
+        version: link:../shared-ui
+      '@trading-ui-lab/ws-resilient-socket':
+        specifier: workspace:*
+        version: link:../ws-resilient-socket
+
+  packages/orderbook-jotai:
+    dependencies:
+      '@trading-ui-lab/shared-ui':
+        specifier: workspace:*
+        version: link:../shared-ui
+      '@trading-ui-lab/ws-resilient-socket':
+        specifier: workspace:*
+        version: link:../ws-resilient-socket
+
+  packages/orderbook-zustand:
+    dependencies:
+      '@trading-ui-lab/shared-ui':
+        specifier: workspace:*
+        version: link:../shared-ui
+      '@trading-ui-lab/ws-resilient-socket':
+        specifier: workspace:*
+        version: link:../ws-resilient-socket
+
+  packages/shared-ui: {}
+
+  packages/ws-resilient-socket: {}

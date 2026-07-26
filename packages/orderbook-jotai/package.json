@@ -1,0 +1,12 @@
+{
+  "name": "@trading-ui-lab/orderbook-jotai",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@trading-ui-lab/ws-resilient-socket": "workspace:*",
+    "@trading-ui-lab/shared-ui": "workspace:*"
+  }
+}
