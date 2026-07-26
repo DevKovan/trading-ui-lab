@@ -1,0 +1,15 @@
+{
+  "name": "@trading-ui-lab/dashboard",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "@trading-ui-lab/ws-resilient-socket": "workspace:*",
+    "@trading-ui-lab/orderbook-zustand": "workspace:*",
+    "@trading-ui-lab/orderbook-jotai": "workspace:*",
+    "@trading-ui-lab/orderbook-canvas": "workspace:*",
+    "@trading-ui-lab/multi-symbol-virtualized": "workspace:*",
+    "@trading-ui-lab/multi-symbol-windowed": "workspace:*",
+    "@trading-ui-lab/shared-ui": "workspace:*"
+  }
+}
