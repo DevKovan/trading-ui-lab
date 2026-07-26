@@ -1,8 +1,7 @@
 # Real-Time Trading UI Portfolio — Detailed Build Plan
 
-Target role: Principal Front-End Engineer (Real-Time Trading UI) — Web3Connector
+Framing: a Principal Front-End Engineer portfolio piece for real-time trading UI work — built as a general-purpose experiment, not tied to one employer or application.
 Focus: real-time data handling, rendering performance, state management under constant updates.
-Excluded: Solana/DeFi specifics (per scope decision).
 
 ---
 
