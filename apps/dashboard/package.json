@@ -3,13 +3,28 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
-    "@trading-ui-lab/ws-resilient-socket": "workspace:*",
-    "@trading-ui-lab/orderbook-zustand": "workspace:*",
-    "@trading-ui-lab/orderbook-jotai": "workspace:*",
-    "@trading-ui-lab/orderbook-canvas": "workspace:*",
     "@trading-ui-lab/multi-symbol-virtualized": "workspace:*",
     "@trading-ui-lab/multi-symbol-windowed": "workspace:*",
-    "@trading-ui-lab/shared-ui": "workspace:*"
+    "@trading-ui-lab/orderbook-canvas": "workspace:*",
+    "@trading-ui-lab/orderbook-jotai": "workspace:*",
+    "@trading-ui-lab/orderbook-zustand": "workspace:*",
+    "@trading-ui-lab/shared-ui": "workspace:*",
+    "@trading-ui-lab/ws-resilient-socket": "workspace:*",
+    "next": "^14.2.35",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "typescript": "^5.9.3"
   }
 }
