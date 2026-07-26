@@ -135,3 +135,49 @@ Not React-rendering-specific, but the hook design is:
 8. Stretch: Canvas order book variant, Web Worker ingestion variant
 
 Steps 1–7 are enough to submit. Step 8 is what pushes it from "strong" to "clearly principal-level."
+
+---
+
+## 7. UI Library Choice
+
+**shadcn/ui** (Radix primitives + Tailwind CSS, components copied into the
+repo under `apps/dashboard/src/components/ui` rather than installed as an
+opaque dependency), for three reasons:
+
+- **Components live in repo source, fully editable.** A trading UI needs
+  hand-tuned dense table rows, flash animations, and tight spacing that a
+  boxed component library resists. Owning the component source means
+  those tweaks are normal edits, not overrides fighting the library.
+- **Radix primitives handle accessibility at the primitive level** — focus
+  management, ARIA roles, keyboard nav — so the a11y requirements (WCAG
+  AA contrast, keyboard navigability, screen-reader labels) are inherited
+  from the primitives rather than bolted on after the fact.
+- **Tailwind + CSS variables map directly onto the multi-theme
+  requirement.** Each theme preset is a set of CSS custom properties
+  (`--background`, `--foreground`, `--primary`, plus trading-specific
+  tokens: `--bid`, `--ask`, `--warning`) swapped via a `data-theme`
+  attribute/class on `<html>`. Switching themes is a class swap the
+  browser repaints, not a theme object flowing through React context —
+  no runtime re-render cost the way some CSS-in-JS theming libraries have.
+
+Also: components are unstyled by default, so the visual result is
+actually yours — a stronger UI/UX portfolio signal than a recognizably
+"default MUI" or "default Ant Design" look.
+
+**Alternatives considered:**
+- **MUI** — stronger dense-data components out of the box (DataGrid in
+  particular would fit the order book / multi-symbol grids well without
+  extra work). Rejected because its component internals aren't meant to
+  be edited in place, and its runtime theming (emotion-based) doesn't map
+  as cleanly onto the CSS-variable theme-switching approach here.
+- **Chakra UI** — simpler theming API than hand-rolling CSS variables.
+  Rejected for the same reason as MUI: styling happens through a JS theme
+  object and CSS-in-JS at runtime, not static CSS variables toggled by a
+  class — more runtime cost per theme switch, and less direct control
+  over individual component markup than copied-in source gives.
+
+**Data grid:** shadcn ships a `Table` primitive but no data-grid logic
+(sorting, column sizing, virtualization hooks). `@tanstack/react-table`
+is used alongside it for the order book and multi-symbol grids —
+headless, so it drives table *logic* while shadcn/Tailwind still own all
+the markup and styling.
