@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@radix-ui/react-slot": "^1.3.3",
     "@trading-ui-lab/multi-symbol-virtualized": "workspace:*",
     "@trading-ui-lab/multi-symbol-windowed": "workspace:*",
     "@trading-ui-lab/orderbook-canvas": "workspace:*",
