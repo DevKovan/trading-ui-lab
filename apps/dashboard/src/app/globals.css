@@ -34,12 +34,12 @@
     --secondary-foreground: 240 5.9% 10%;
 
     --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
+    --muted-foreground: 240 3.8% 44%;
 
     --accent: 240 4.8% 95.9%;
     --accent-foreground: 240 5.9% 10%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 84.2% 46%;
     --destructive-foreground: 0 0% 98%;
 
     --border: 240 5.9% 90%;
@@ -52,7 +52,7 @@
     --bid-foreground: 0 0% 98%;
     --ask: 0 72% 42%;
     --ask-foreground: 0 0% 98%;
-    --warning: 38 92% 40%;
+    --warning: 38 92% 30%;
     --warning-foreground: 0 0% 98%;
   }
 
@@ -87,7 +87,7 @@
 
     --bid: 142 60% 45%;
     --bid-foreground: 0 0% 9%;
-    --ask: 0 70% 55%;
+    --ask: 0 70% 61%;
     --ask-foreground: 0 0% 9%;
     --warning: 38 92% 55%;
     --warning-foreground: 0 0% 9%;
@@ -129,7 +129,7 @@
     --bid-foreground: 0 0% 98%;
     --ask: 0 72% 42%;
     --ask-foreground: 0 0% 98%;
-    --warning: 38 92% 38%;
+    --warning: 38 92% 30%;
     --warning-foreground: 0 0% 98%;
   }
 
@@ -164,7 +164,7 @@
 
     --bid: 120 100% 45%;
     --bid-foreground: 150 20% 5%;
-    --ask: 0 85% 55%;
+    --ask: 0 85% 46%;
     --ask-foreground: 0 0% 98%;
     --warning: 45 100% 50%;
     --warning-foreground: 45 30% 8%;
@@ -188,7 +188,7 @@
     --secondary-foreground: 222 47% 15%;
 
     --muted: 210 40% 93%;
-    --muted-foreground: 215 20% 45%;
+    --muted-foreground: 215 20% 43%;
 
     --accent: 214 60% 90%;
     --accent-foreground: 222 47% 15%;
@@ -206,7 +206,7 @@
     --bid-foreground: 0 0% 98%;
     --ask: 0 72% 42%;
     --ask-foreground: 0 0% 98%;
-    --warning: 38 92% 40%;
+    --warning: 38 92% 30%;
     --warning-foreground: 0 0% 98%;
   }
 
@@ -239,9 +239,9 @@
     --input: 222 30% 20%;
     --ring: 217 91% 60%;
 
-    --bid: 152 60% 42%;
+    --bid: 152 60% 30%;
     --bid-foreground: 0 0% 98%;
-    --ask: 0 70% 55%;
+    --ask: 0 70% 50%;
     --ask-foreground: 0 0% 98%;
     --warning: 40 90% 55%;
     --warning-foreground: 222 47% 9%;
@@ -283,7 +283,7 @@
     --bid-foreground: 0 0% 100%;
     --ask: 0 100% 35%;
     --ask-foreground: 0 0% 100%;
-    --warning: 45 100% 30%;
+    --warning: 45 100% 28%;
     --warning-foreground: 0 0% 100%;
   }
 
@@ -335,7 +335,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 30 25% 12%;
 
-    --primary: 32 85% 42%;
+    --primary: 32 85% 34%;
     --primary-foreground: 0 0% 98%;
 
     --secondary: 38 35% 90%;
@@ -360,7 +360,7 @@
     --bid-foreground: 0 0% 98%;
     --ask: 0 72% 40%;
     --ask-foreground: 0 0% 98%;
-    --warning: 38 92% 35%;
+    --warning: 38 92% 30%;
     --warning-foreground: 0 0% 98%;
   }
 
@@ -393,7 +393,7 @@
     --input: 30 15% 20%;
     --ring: 38 92% 55%;
 
-    --bid: 142 55% 42%;
+    --bid: 142 55% 31%;
     --bid-foreground: 0 0% 98%;
     --ask: 0 70% 52%;
     --ask-foreground: 0 0% 98%;
