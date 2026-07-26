@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ThemeSwitcher } from "@/components/theme-switcher";
+import { SettingsMenu } from "@/components/settings-menu";
 
 export function AppHeader() {
   return (
@@ -8,7 +8,7 @@ export function AppHeader() {
         <Link href="/" className="text-lg font-semibold tracking-tight">
           Trading UI Lab
         </Link>
-        <ThemeSwitcher />
+        <SettingsMenu />
       </div>
     </header>
   );
