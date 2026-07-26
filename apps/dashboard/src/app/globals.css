@@ -3,12 +3,20 @@
 @tailwind utilities;
 
 /*
- * Default (unnamed) theme tokens — the baseline shadcn "zinc" palette.
- * Named presets (terminal, institutional, high-contrast, amber) are added
- * as `[data-theme="..."]` blocks in a later step; this is the fallback
- * when no preset is selected yet.
+ * Theme presets. `:root`/`.dark` are the "neutral" preset (also the
+ * fallback before a data-theme attribute is set, so there's no flash of
+ * unstyled content). Named presets below override the same token set
+ * under `[data-theme="..."]` / `[data-theme="..."].dark`. The theme
+ * switcher (a separate component) is what actually sets `data-theme` and
+ * toggles `.dark` on `<html>` — this file only defines what each
+ * combination looks like.
+ *
+ * Every preset defines the same token names, including the trading-
+ * specific ones (--bid, --ask, --warning), so components never hardcode
+ * green/red and every preset gets them right automatically.
  */
 @layer base {
+  /* ---------- Neutral (default) ---------- */
   :root {
     --background: 0 0% 100%;
     --foreground: 240 10% 3.9%;
@@ -40,7 +48,6 @@
 
     --radius: 0.5rem;
 
-    /* Trading-specific semantic tokens. */
     --bid: 142 71% 30%;
     --bid-foreground: 0 0% 98%;
     --ask: 0 72% 42%;
@@ -84,6 +91,314 @@
     --ask-foreground: 0 0% 9%;
     --warning: 38 92% 55%;
     --warning-foreground: 0 0% 9%;
+  }
+
+  /* ---------- Terminal (green-on-black) ---------- */
+  [data-theme="terminal"] {
+    --background: 120 20% 96%;
+    --foreground: 150 60% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 150 60% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 150 60% 10%;
+
+    --primary: 142 70% 25%;
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 120 15% 90%;
+    --secondary-foreground: 150 60% 12%;
+
+    --muted: 120 15% 90%;
+    --muted-foreground: 150 20% 35%;
+
+    --accent: 120 20% 88%;
+    --accent-foreground: 150 60% 12%;
+
+    --destructive: 0 75% 45%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 120 15% 82%;
+    --input: 120 15% 82%;
+    --ring: 142 70% 25%;
+
+    --radius: 0.25rem;
+
+    --bid: 142 71% 28%;
+    --bid-foreground: 0 0% 98%;
+    --ask: 0 72% 42%;
+    --ask-foreground: 0 0% 98%;
+    --warning: 38 92% 38%;
+    --warning-foreground: 0 0% 98%;
+  }
+
+  [data-theme="terminal"].dark {
+    --background: 150 15% 5%;
+    --foreground: 120 100% 75%;
+
+    --card: 150 15% 7%;
+    --card-foreground: 120 100% 75%;
+
+    --popover: 150 15% 7%;
+    --popover-foreground: 120 100% 75%;
+
+    --primary: 120 100% 45%;
+    --primary-foreground: 150 20% 5%;
+
+    --secondary: 150 15% 12%;
+    --secondary-foreground: 120 60% 85%;
+
+    --muted: 150 15% 12%;
+    --muted-foreground: 120 20% 55%;
+
+    --accent: 150 20% 15%;
+    --accent-foreground: 120 90% 80%;
+
+    --destructive: 0 80% 45%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 150 15% 18%;
+    --input: 150 15% 18%;
+    --ring: 120 100% 45%;
+
+    --bid: 120 100% 45%;
+    --bid-foreground: 150 20% 5%;
+    --ask: 0 85% 55%;
+    --ask-foreground: 0 0% 98%;
+    --warning: 45 100% 50%;
+    --warning-foreground: 45 30% 8%;
+  }
+
+  /* ---------- Institutional (deep blue) ---------- */
+  [data-theme="institutional"] {
+    --background: 210 50% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 217 91% 45%;
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 210 40% 93%;
+    --secondary-foreground: 222 47% 15%;
+
+    --muted: 210 40% 93%;
+    --muted-foreground: 215 20% 45%;
+
+    --accent: 214 60% 90%;
+    --accent-foreground: 222 47% 15%;
+
+    --destructive: 0 75% 48%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 214 30% 85%;
+    --input: 214 30% 85%;
+    --ring: 217 91% 45%;
+
+    --radius: 0.5rem;
+
+    --bid: 152 65% 30%;
+    --bid-foreground: 0 0% 98%;
+    --ask: 0 72% 42%;
+    --ask-foreground: 0 0% 98%;
+    --warning: 38 92% 40%;
+    --warning-foreground: 0 0% 98%;
+  }
+
+  [data-theme="institutional"].dark {
+    --background: 222 47% 9%;
+    --foreground: 210 40% 96%;
+
+    --card: 222 40% 12%;
+    --card-foreground: 210 40% 96%;
+
+    --popover: 222 40% 12%;
+    --popover-foreground: 210 40% 96%;
+
+    --primary: 217 91% 60%;
+    --primary-foreground: 222 47% 9%;
+
+    --secondary: 222 35% 18%;
+    --secondary-foreground: 210 40% 92%;
+
+    --muted: 222 35% 18%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 217 60% 22%;
+    --accent-foreground: 210 40% 96%;
+
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 222 30% 20%;
+    --input: 222 30% 20%;
+    --ring: 217 91% 60%;
+
+    --bid: 152 60% 42%;
+    --bid-foreground: 0 0% 98%;
+    --ask: 0 70% 55%;
+    --ask-foreground: 0 0% 98%;
+    --warning: 40 90% 55%;
+    --warning-foreground: 222 47% 9%;
+  }
+
+  /* ---------- High-contrast ---------- */
+  [data-theme="high-contrast"] {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+
+    --primary: 0 0% 0%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 92%;
+    --secondary-foreground: 0 0% 0%;
+
+    --muted: 0 0% 92%;
+    --muted-foreground: 0 0% 20%;
+
+    --accent: 0 0% 85%;
+    --accent-foreground: 0 0% 0%;
+
+    --destructive: 0 100% 40%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 0 0% 0%;
+
+    --radius: 0.25rem;
+
+    --bid: 120 100% 25%;
+    --bid-foreground: 0 0% 100%;
+    --ask: 0 100% 35%;
+    --ask-foreground: 0 0% 100%;
+    --warning: 45 100% 30%;
+    --warning-foreground: 0 0% 100%;
+  }
+
+  [data-theme="high-contrast"].dark {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+
+    --card: 0 0% 5%;
+    --card-foreground: 0 0% 100%;
+
+    --popover: 0 0% 5%;
+    --popover-foreground: 0 0% 100%;
+
+    --primary: 0 0% 100%;
+    --primary-foreground: 0 0% 0%;
+
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 80%;
+
+    --accent: 0 0% 20%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 100% 60%;
+    --destructive-foreground: 0 0% 0%;
+
+    --border: 0 0% 40%;
+    --input: 0 0% 40%;
+    --ring: 0 0% 100%;
+
+    --bid: 120 100% 50%;
+    --bid-foreground: 0 0% 0%;
+    --ask: 0 100% 60%;
+    --ask-foreground: 0 0% 0%;
+    --warning: 50 100% 55%;
+    --warning-foreground: 0 0% 0%;
+  }
+
+  /* ---------- Amber (warm) ---------- */
+  [data-theme="amber"] {
+    --background: 40 40% 97%;
+    --foreground: 30 25% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 30 25% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 30 25% 12%;
+
+    --primary: 32 85% 42%;
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 38 35% 90%;
+    --secondary-foreground: 30 25% 15%;
+
+    --muted: 38 35% 90%;
+    --muted-foreground: 30 15% 40%;
+
+    --accent: 35 45% 85%;
+    --accent-foreground: 30 25% 15%;
+
+    --destructive: 0 75% 45%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 35 25% 80%;
+    --input: 35 25% 80%;
+    --ring: 32 85% 42%;
+
+    --radius: 0.5rem;
+
+    --bid: 142 65% 28%;
+    --bid-foreground: 0 0% 98%;
+    --ask: 0 72% 40%;
+    --ask-foreground: 0 0% 98%;
+    --warning: 38 92% 35%;
+    --warning-foreground: 0 0% 98%;
+  }
+
+  [data-theme="amber"].dark {
+    --background: 30 15% 8%;
+    --foreground: 40 30% 92%;
+
+    --card: 30 15% 11%;
+    --card-foreground: 40 30% 92%;
+
+    --popover: 30 15% 11%;
+    --popover-foreground: 40 30% 92%;
+
+    --primary: 38 92% 55%;
+    --primary-foreground: 30 15% 8%;
+
+    --secondary: 30 15% 16%;
+    --secondary-foreground: 40 30% 90%;
+
+    --muted: 30 15% 16%;
+    --muted-foreground: 35 15% 60%;
+
+    --accent: 35 40% 22%;
+    --accent-foreground: 40 30% 92%;
+
+    --destructive: 0 75% 50%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 30 15% 20%;
+    --input: 30 15% 20%;
+    --ring: 38 92% 55%;
+
+    --bid: 142 55% 42%;
+    --bid-foreground: 0 0% 98%;
+    --ask: 0 70% 52%;
+    --ask-foreground: 0 0% 98%;
+    --warning: 45 100% 55%;
+    --warning-foreground: 30 15% 8%;
   }
 }
 
