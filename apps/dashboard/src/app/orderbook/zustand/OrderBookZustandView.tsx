@@ -4,6 +4,7 @@ import {
   AVAILABLE_SYMBOLS,
   ConnectionStatusBadge,
   createBinanceDepthConfig,
+  DEFAULT_INTERVAL,
   DEFAULT_SYMBOL,
   OrderBookRow,
   useOrderBookFeed,
@@ -11,7 +12,9 @@ import {
   type SymbolInfo,
 } from "@trading-ui-lab/orderbook-zustand";
 import { useEffect, useMemo, useState } from "react";
-import { OhlcChart } from "@/components/ohlc-chart";
+import { ChartTypeToggle } from "@/components/chart-type-toggle";
+import { IntervalSelector } from "@/components/interval-selector";
+import { OhlcChart, type ChartType } from "@/components/ohlc-chart";
 import { SymbolSearch } from "@/components/symbol-search";
 
 // Order book depth is naturally bounded — the full diff stream can carry
@@ -78,6 +81,8 @@ function OrderBookLive({ symbol }: { symbol: SymbolInfo }) {
 
 export function OrderBookZustandView() {
   const [symbol, setSymbol] = useState<SymbolInfo>(DEFAULT_SYMBOL);
+  const [interval, setChartInterval] = useState(DEFAULT_INTERVAL);
+  const [chartType, setChartType] = useState<ChartType>("candles");
 
   return (
     <main className="container flex flex-col gap-4 py-8">
@@ -88,8 +93,17 @@ export function OrderBookZustandView() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="min-w-0">
-          <h2 className="mb-2 text-sm font-medium text-muted-foreground">{symbol.label} · 1m</h2>
-          <OhlcChart key={symbol.symbol} symbol={symbol.symbol} />
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-medium text-muted-foreground">{symbol.label}</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <IntervalSelector value={interval} onChange={setChartInterval} />
+              <ChartTypeToggle value={chartType} onChange={setChartType} />
+            </div>
+          </div>
+          {/* Changing symbol/interval remounts the chart (new WS
+             subscription + fresh history); toggling chart type is just a
+             display transform on already-loaded data and doesn't. */}
+          <OhlcChart key={`${symbol.symbol}-${interval}`} symbol={symbol.symbol} interval={interval} chartType={chartType} />
         </div>
         <OrderBookLive key={symbol.symbol} symbol={symbol} />
       </div>

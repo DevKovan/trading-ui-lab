@@ -1,6 +1,6 @@
 "use client";
 
-import { useKlineFeed, type Candle } from "@trading-ui-lab/orderbook-zustand";
+import { fetchKlines, toHeikinAshi, useKlineFeed, type Candle } from "@trading-ui-lab/orderbook-zustand";
 import {
   CandlestickSeries,
   createChart,
@@ -10,9 +10,12 @@ import {
 } from "lightweight-charts";
 import { useEffect, useRef } from "react";
 
+export type ChartType = "candles" | "heikin-ashi";
+
 export interface OhlcChartProps {
   symbol: string;
   interval?: string;
+  chartType?: ChartType;
 }
 
 function toChartCandle(candle: Candle) {
@@ -30,6 +33,10 @@ function readThemeColors() {
   };
 }
 
+const HISTORY_PAGE_SIZE = 200;
+/** Start fetching more history once the visible range gets this close to the oldest loaded candle. */
+const LOAD_MORE_THRESHOLD = 20;
+
 /**
  * lightweight-charts owns its own imperative update API — chart/series
  * creation and every data update happen in refs and effects, never React
@@ -38,11 +45,34 @@ function readThemeColors() {
  * via applyOptions whenever the theme changes (watched via
  * MutationObserver on <html>'s class/data-theme attributes), since
  * lightweight-charts has no notion of CSS variables itself.
+ *
+ * Raw candles (never Heikin-Ashi-transformed) are kept in a ref as the
+ * single source of truth; every render() call re-derives the displayed
+ * series from that ref and calls setData — simpler and still fast enough
+ * at a few-hundred-candle scale than maintaining separate incremental
+ * state for "raw" vs "HA" vs "raw + more history prepended".
  */
-export function OhlcChart({ symbol, interval = "1m" }: OhlcChartProps) {
+export function OhlcChart({ symbol, interval = "1m", chartType = "candles" }: OhlcChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
+  const rawCandlesRef = useRef<Candle[]>([]);
+  const chartTypeRef = useRef<ChartType>(chartType);
+  const loadingMoreRef = useRef(false);
+  const noMoreHistoryRef = useRef(false);
+
+  function render() {
+    const display = chartTypeRef.current === "heikin-ashi" ? toHeikinAshi(rawCandlesRef.current) : rawCandlesRef.current;
+    seriesRef.current?.setData(display.map(toChartCandle));
+  }
+
+  useEffect(() => {
+    chartTypeRef.current = chartType;
+    render();
+    // render() intentionally omitted from deps: it closes over refs, not
+    // props/state, and is stable in every way that matters here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chartType]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -84,21 +114,65 @@ export function OhlcChart({ symbol, interval = "1m" }: OhlcChartProps) {
     });
     resizeObserver.observe(container);
 
+    // Loads another page of history once the visible range scrolls or
+    // zooms out near the oldest candle currently loaded — the "on
+    // demand" part: nothing before what's already shown is fetched
+    // until the user actually looks toward it.
+    const onVisibleRangeChange = (range: { from: number; to: number } | null) => {
+      if (!range || loadingMoreRef.current || noMoreHistoryRef.current) return;
+      if (range.from > LOAD_MORE_THRESHOLD) return;
+
+      const oldest = rawCandlesRef.current[0];
+      if (!oldest) return;
+
+      loadingMoreRef.current = true;
+      fetchKlines(symbol, interval, { limit: HISTORY_PAGE_SIZE, endTime: oldest.time })
+        .then((older) => {
+          if (older.length === 0) {
+            noMoreHistoryRef.current = true;
+            return;
+          }
+          rawCandlesRef.current = [...older, ...rawCandlesRef.current];
+          render();
+        })
+        .catch(() => {
+          // A failed page fetch (rate limit, transient network error) just
+          // means this scroll-back attempt didn't load anything — leaves
+          // noMoreHistoryRef alone so the next scroll toward the edge
+          // retries, rather than permanently giving up on real history
+          // because of one bad request.
+        })
+        .finally(() => {
+          loadingMoreRef.current = false;
+        });
+    };
+    chart.timeScale().subscribeVisibleLogicalRangeChange(onVisibleRangeChange);
+
     return () => {
+      chart.timeScale().unsubscribeVisibleLogicalRangeChange(onVisibleRangeChange);
       themeObserver.disconnect();
       resizeObserver.disconnect();
       chart.remove();
       chartRef.current = null;
       seriesRef.current = null;
     };
+    // symbol/interval changes remount this component entirely (see
+    // OrderBookZustandView's key), so this effect only runs once per
+    // mount — it doesn't need them in its dependency array.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useKlineFeed(symbol, interval, {
     onInitial: (candles) => {
-      seriesRef.current?.setData(candles.map(toChartCandle));
+      rawCandlesRef.current = candles;
+      noMoreHistoryRef.current = false;
+      render();
     },
     onUpdate: ({ candle }) => {
-      seriesRef.current?.update(toChartCandle(candle));
+      const raw = rawCandlesRef.current;
+      const last = raw[raw.length - 1];
+      rawCandlesRef.current = last && last.time === candle.time ? [...raw.slice(0, -1), candle] : [...raw, candle];
+      render();
     },
   });
 
