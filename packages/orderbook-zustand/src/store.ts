@@ -1,5 +1,5 @@
 import type { ConnectionState, PriceLevel } from "@trading-ui-lab/ws-resilient-socket";
-import { create } from "zustand";
+import { createWithEqualityFn } from "zustand/traditional";
 import { reconcileLevels } from "./reconcile";
 
 export interface OrderBookState {
@@ -15,7 +15,7 @@ export interface OrderBookState {
  * reconciling those arrays against the previous render so unchanged levels
  * keep stable object identity — see reconcile.ts.
  */
-export const useOrderBookStore = create<OrderBookState>((set, get) => ({
+export const useOrderBookStore = createWithEqualityFn<OrderBookState>((set, get) => ({
   connectionState: "disconnected",
   bids: [],
   asks: [],
