@@ -1,8 +1,13 @@
 "use client";
 
-import { createBinanceDepthConfig, OrderBookRow, useOrderBookFeed, useOrderBookStore } from "@trading-ui-lab/orderbook-zustand";
+import {
+  ConnectionStatusBadge,
+  createBinanceDepthConfig,
+  OrderBookRow,
+  useOrderBookFeed,
+  useOrderBookStore,
+} from "@trading-ui-lab/orderbook-zustand";
 import { useMemo } from "react";
-import { cn } from "@/lib/utils";
 
 const SYMBOL = "BTCUSDT";
 
@@ -38,19 +43,9 @@ export function OrderBookZustandView() {
     <main className="container flex flex-col gap-4 py-8">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold tracking-tight">{SYMBOL} order book — Zustand + selectors</h1>
-        <p aria-live="polite" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span
-            aria-hidden
-            className={cn(
-              "h-2 w-2 rounded-full",
-              connectionState === "live" && "bg-bid",
-              connectionState === "stale" && "bg-warning",
-              (connectionState === "disconnected" || connectionState === "reconnecting") && "bg-ask",
-              (connectionState === "connecting" || connectionState === "syncing") && "bg-muted-foreground",
-            )}
-          />
-          {connectionState}
-        </p>
+        <div aria-live="polite">
+          <ConnectionStatusBadge state={connectionState} />
+        </div>
       </div>
 
       {!hasData ? (
