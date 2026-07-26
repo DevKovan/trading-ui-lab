@@ -10,5 +10,10 @@ import { DEFAULT_THEME_PRESET } from "./theme-presets";
  * this and the store never disagree about where the value lives.
  */
 export function getThemePresetInitScript(): string {
-  return `(function(){try{var raw=localStorage.getItem(${JSON.stringify(THEME_PRESET_STORAGE_KEY)});var preset=${JSON.stringify(DEFAULT_THEME_PRESET)};if(raw){var parsed=JSON.parse(raw);if(parsed&&parsed.state&&parsed.state.preset){preset=parsed.state.preset;}}document.documentElement.setAttribute('data-theme',preset);}catch(e){}})();`;
+  // The try/catch wraps only the read+parse: a malformed localStorage
+  // entry must still fall through to setting the default preset, not
+  // skip setAttribute entirely (that was a real bug this script had —
+  // setAttribute lived inside the try block, so a parse error left
+  // data-theme unset instead of falling back).
+  return `(function(){var preset=${JSON.stringify(DEFAULT_THEME_PRESET)};try{var raw=localStorage.getItem(${JSON.stringify(THEME_PRESET_STORAGE_KEY)});if(raw){var parsed=JSON.parse(raw);if(parsed&&parsed.state&&parsed.state.preset){preset=parsed.state.preset;}}}catch(e){}document.documentElement.setAttribute('data-theme',preset);})();`;
 }
