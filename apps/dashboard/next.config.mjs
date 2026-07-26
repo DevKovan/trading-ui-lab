@@ -1,10 +1,14 @@
+const isDev = process.env.NODE_ENV !== "production";
+
 const CSP = [
   "default-src 'self'",
   // 'unsafe-inline' covers the theme-preset FOUC-prevention script (a
   // fixed, non-user-controlled string) and Next's own dev-mode injected
   // scripts/styles. A nonce/hash-based policy is the natural next
-  // hardening step over this baseline.
-  "script-src 'self' 'unsafe-inline'",
+  // hardening step over this baseline. 'unsafe-eval' is dev-only — Next's
+  // Fast Refresh runtime uses eval() for HMR module swapping and breaks
+  // without it; the production build never needs or gets it.
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
