@@ -19,6 +19,16 @@ unit of work at a time — not a whole feature dumped in one commit.
   before writing anything new.
 - Writes tests alongside implementation, not after — a unit of work isn't
   "done" until its test exists and passes.
+- Verifies UI-facing behavior (including layout invariants like "this
+  panel scrolls instead of stretching the page" or "these two panels
+  match height") via a committed automated test — Vitest, Storybook
+  play-function, or Playwright — not by manually driving a live dev
+  server as the primary check. See root `CLAUDE.md` for why: it's both
+  more token-expensive per iteration and, for the claude-in-chrome CDP
+  screenshot tool specifically, has produced observably unreliable
+  results on rapidly-updating content in this repo. Live-poking a dev
+  server to debug *why* something's wrong is fine; reporting something
+  fixed on that basis alone is not.
 - Follows the repo's commit convention exactly: plain descriptive
   sentences, no `feat:`/`fix:`/`chore:` prefixes, one reviewable idea per
   commit. A store, then a component, then wiring, then docs — as separate
