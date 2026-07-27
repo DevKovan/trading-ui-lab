@@ -1,9 +1,21 @@
 // @vitest-environment jsdom
-import { act, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { Profiler } from "react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { OrderBookRow } from "./OrderBookRow";
 import { useOrderBookStore } from "./store";
+
+describe("OrderBookRow loading state", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("renders a skeleton row (not nothing) before its level has arrived", () => {
+    useOrderBookStore.setState({ connectionState: "connecting", bids: [], asks: [] });
+    const { getByRole } = render(<OrderBookRow index={0} side="bid" />);
+    expect(getByRole("row", { hidden: true })).not.toBeNull();
+  });
+});
 
 function bumpCount(counts: Record<number, number>, index: number) {
   counts[index] = (counts[index] ?? 0) + 1;

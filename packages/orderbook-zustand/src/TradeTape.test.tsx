@@ -28,14 +28,14 @@ describe("TradeTape", () => {
     cleanup();
   });
 
-  it("shows a waiting placeholder before any trades arrive", () => {
+  it("shows 20 skeleton rows (not a placeholder line) before any trades arrive", () => {
     render(
       <TradeTape
         config={{ wsUrl: "ws://test", parseMessage: (raw) => JSON.parse(raw), createSocket: () => new FakeSocket() }}
       />,
     );
 
-    expect(screen.getByText("Waiting for trades…")).not.toBeNull();
+    expect(screen.getAllByRole("row", { hidden: true })).toHaveLength(20);
   });
 
   it("renders trades from the store, newest first, without re-fetching them itself", () => {

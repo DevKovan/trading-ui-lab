@@ -31,8 +31,8 @@ export const BidRow: Story = { args: { index: 0, side: "bid" } };
 export const AskRow: Story = { args: { index: 0, side: "ask" } };
 
 export const EmptyIndex: Story = {
-  // Index past the seeded levels — renders nothing, same as a book that
-  // hasn't filled every row yet.
+  // Index past the seeded levels — renders a skeleton placeholder, same
+  // as a book that hasn't filled every row yet, rather than nothing.
   args: { index: 10, side: "bid" },
 };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { fetchKlines, toHeikinAshi, useKlineFeed, type Candle } from "@trading-ui-lab/orderbook-zustand";
+import { Skeleton } from "@trading-ui-lab/shared-ui";
 import {
   CandlestickSeries,
   createChart,
@@ -8,7 +9,7 @@ import {
   type ISeriesApi,
   type UTCTimestamp,
 } from "lightweight-charts";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type ChartType = "candles" | "heikin-ashi";
 
@@ -17,6 +18,9 @@ export interface OhlcChartProps {
   interval?: string;
   chartType?: ChartType;
 }
+
+/** A fixed, arbitrary silhouette — not real data, just enough visual variation to read as "a chart," not a block. */
+const CHART_SKELETON_HEIGHTS = [35, 55, 40, 65, 50, 70, 45, 60, 38, 58, 48, 72, 42, 62, 52, 68, 44, 56, 46, 64];
 
 function toChartCandle(candle: Candle) {
   return { time: candle.time as UTCTimestamp, open: candle.open, high: candle.high, low: candle.low, close: candle.close };
@@ -171,11 +175,14 @@ export function OhlcChart({ symbol, interval = "1m", chartType = "candles" }: Oh
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const [hasLoaded, setHasLoaded] = useState(false);
+
   useKlineFeed(symbol, interval, {
     onInitial: (candles) => {
       rawCandlesRef.current = candles;
       noMoreHistoryRef.current = false;
       render();
+      setHasLoaded(true);
     },
     onUpdate: ({ candle }) => {
       const raw = rawCandlesRef.current;
@@ -188,6 +195,20 @@ export function OhlcChart({ symbol, interval = "1m", chartType = "candles" }: Oh
   return (
     <div className="relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
+      {/* The chart canvas already fills the panel's full (correctly-sized,
+         thanks to the order book's own skeleton rows keeping the shared
+         row height stable from first paint) height — this only covers up
+         the empty plot area while history is still being fetched, a
+         separate concern from layout shift. Candlestick-shaped bars
+         rather than plain horizontal lines, so it reads as "a chart is
+         loading" rather than a generic placeholder. */}
+      {!hasLoaded ? (
+        <div aria-hidden className="absolute inset-0 flex items-end gap-1.5 overflow-hidden px-4 pb-8">
+          {CHART_SKELETON_HEIGHTS.map((height, i) => (
+            <Skeleton key={i} className="w-full" style={{ height: `${height}%` }} />
+          ))}
+        </div>
+      ) : null}
       {/* Overlaid over the plot area, not the flex flow — lets the chart
          canvas claim the panel's full height instead of sharing it with a
          second line. Top-left is clear of lightweight-charts' own chrome
