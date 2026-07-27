@@ -77,4 +77,30 @@ describe("createBinanceDepthConfig", () => {
 
     await expect(config.fetchSnapshot()).rejects.toThrow("429");
   });
+
+  it("builds the WS URL against a benchmark override's wsBase instead of the real Binance host", () => {
+    const config = createBinanceDepthConfig("BTCUSDT", {
+      wsBase: "ws://localhost:8787",
+      restBase: "http://localhost:8787/api/v3/depth",
+    });
+
+    expect(config.wsUrl).toBe("ws://localhost:8787/btcusdt@depth@100ms");
+  });
+
+  it("fetches the REST snapshot from a benchmark override's restBase instead of the real Binance host", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ lastUpdateId: 1, bids: [], asks: [] }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const config = createBinanceDepthConfig("BTCUSDT", {
+      wsBase: "ws://localhost:8787",
+      restBase: "http://localhost:8787/api/v3/depth",
+    });
+    await config.fetchSnapshot();
+
+    expect(fetchMock).toHaveBeenCalledWith("http://localhost:8787/api/v3/depth?symbol=BTCUSDT&limit=1000");
+  });
 });

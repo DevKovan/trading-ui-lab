@@ -1,4 +1,6 @@
 export { useResilientSocket } from "./useResilientSocket";
+export { checkDiffContinuity, isValidFirstDiffAfterSnapshot } from "./sequenceGap";
+export type { DiffContinuity } from "./sequenceGap";
 export { createSocketManager } from "./socketManager";
 export type { BookSnapshot, SocketManager, SocketManagerConfig } from "./socketManager";
 export { createStreamManager } from "./streamManager";

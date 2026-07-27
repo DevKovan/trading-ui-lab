@@ -7,7 +7,9 @@ import {
   createBinanceTradeConfig,
   DEFAULT_INTERVAL,
   DEFAULT_SYMBOL,
+  getBenchmarkFeedOverrides,
   LivePriceTicker,
+  PerfOverlay,
   TokenPair,
   TradeTape,
   useTradeTapeStore,
@@ -53,7 +55,14 @@ function BookColumn({ side }: { side: "bid" | "ask" }) {
  * arrives.
  */
 function OrderBookLive({ symbol, contentRef }: { symbol: SymbolInfo; contentRef: Ref<HTMLDivElement> }) {
-  const config = useMemo(() => createBinanceDepthConfig(symbol.symbol), [symbol.symbol]);
+  // Same ?bench=1 opt-in as the Zustand variant's OrderBookLive — see its
+  // doc comment. Undefined (real Binance) unless the page was loaded with
+  // that query param.
+  const feedOverrides = useMemo(() => getBenchmarkFeedOverrides(), []);
+  const config = useMemo(
+    () => createBinanceDepthConfig(symbol.symbol, feedOverrides),
+    [symbol.symbol, feedOverrides],
+  );
 
   useEffect(() => {
     jotaiStore.set(resetBookAtom);
@@ -185,6 +194,7 @@ export function OrderBookJotaiView() {
         <OrderBookLive key={`orderbook-${symbol.symbol}`} symbol={symbol} contentRef={orderBookRef} />
         <TradeTapeLive key={`tradetape-${symbol.symbol}`} symbol={symbol} maxHeightPx={orderBookHeight} />
       </div>
+      <PerfOverlay />
     </main>
   );
 }

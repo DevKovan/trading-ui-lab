@@ -1,4 +1,4 @@
-import { PriceLevelRow, PriceLevelRowSkeleton } from "@trading-ui-lab/shared-ui";
+import { PriceLevelRow, PriceLevelRowSkeleton, recordRender } from "@trading-ui-lab/shared-ui";
 import { levelEqual } from "./levelEquality";
 import { useOrderBookStore } from "./store";
 
@@ -22,6 +22,7 @@ export interface OrderBookRowProps {
  */
 export function OrderBookRow({ index, side }: OrderBookRowProps) {
   const level = useOrderBookStore((s) => (side === "bid" ? s.bids[index] : s.asks[index]), levelEqual);
+  recordRender();
 
   if (!level) {
     return <PriceLevelRowSkeleton />;

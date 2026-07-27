@@ -16,7 +16,11 @@ const CSP = [
   // only third-party network access this app makes. data-api/data-stream
   // .binance.vision is the unrestricted market-data mirror (see
   // binanceDepthFeed.ts), not api.binance.com/stream.binance.com directly.
-  "connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision",
+  // Dev-only extra: localhost origins, so a `?bench=1` benchmark run
+  // (PLAN.md §5) can point at the synthetic load generator
+  // (packages/load-generator) instead of real Binance — never present in
+  // the production CSP, same isDev gating as 'unsafe-eval' above.
+  `connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision${isDev ? " http://localhost:* ws://localhost:*" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'none'",

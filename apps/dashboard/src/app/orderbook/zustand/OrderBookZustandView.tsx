@@ -7,7 +7,9 @@ import {
   createBinanceTradeConfig,
   DEFAULT_INTERVAL,
   DEFAULT_SYMBOL,
+  getBenchmarkFeedOverrides,
   LivePriceTicker,
+  PerfOverlay,
   TokenPair,
   TradeTape,
   useTradeTapeStore,
@@ -50,7 +52,15 @@ function BookColumn({ side }: { side: "bid" | "ask" }) {
  * moment under the new symbol's label before real data arrives.
  */
 function OrderBookLive({ symbol, contentRef }: { symbol: SymbolInfo; contentRef: Ref<HTMLDivElement> }) {
-  const config = useMemo(() => createBinanceDepthConfig(symbol.symbol), [symbol.symbol]);
+  // Only set when the page is loaded with ?bench=1 (a benchmark run
+  // against the synthetic load generator) — undefined otherwise, so the
+  // real live page always points at Binance. Read once; it's a URL query
+  // param, not something that changes mid-session.
+  const feedOverrides = useMemo(() => getBenchmarkFeedOverrides(), []);
+  const config = useMemo(
+    () => createBinanceDepthConfig(symbol.symbol, feedOverrides),
+    [symbol.symbol, feedOverrides],
+  );
 
   useEffect(() => {
     useOrderBookStore.setState({ connectionState: "disconnected", bids: [], asks: [] });
@@ -180,6 +190,7 @@ export function OrderBookZustandView() {
         <OrderBookLive key={`orderbook-${symbol.symbol}`} symbol={symbol} contentRef={orderBookRef} />
         <TradeTapeLive key={`tradetape-${symbol.symbol}`} symbol={symbol} maxHeightPx={orderBookHeight} />
       </div>
+      <PerfOverlay />
     </main>
   );
 }

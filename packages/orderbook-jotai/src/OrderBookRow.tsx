@@ -1,4 +1,4 @@
-import { PriceLevelRow, PriceLevelRowSkeleton } from "@trading-ui-lab/shared-ui";
+import { PriceLevelRow, PriceLevelRowSkeleton, recordRender } from "@trading-ui-lab/shared-ui";
 import type { PriceLevel } from "@trading-ui-lab/ws-resilient-socket";
 import { atom, useAtomValue } from "jotai";
 import { atomFamily, selectAtom } from "jotai/utils";
@@ -44,6 +44,7 @@ export function OrderBookRow({ index, side }: OrderBookRowProps) {
   const price = useAtomValue(priceAtIndexAtomFamily(`${side}:${index}`));
   const levelAtomFamily = side === "bid" ? bidLevelAtomFamily : askLevelAtomFamily;
   const level = useAtomValue(price === undefined ? EMPTY_LEVEL_ATOM : levelAtomFamily(price));
+  recordRender();
 
   if (!level) {
     return <PriceLevelRowSkeleton />;

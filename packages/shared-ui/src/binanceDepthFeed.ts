@@ -47,18 +47,32 @@ export function parseBinanceDiffMessage(raw: string): DepthDiff {
   };
 }
 
+export interface DepthFeedOverrides {
+  wsBase: string;
+  restBase: string;
+}
+
 /**
- * Builds a SocketManagerConfig for a live Binance spot depth stream —
- * `wss://.../<symbol>@depth@100ms` for diffs, REST `/depth` for the
- * resync snapshot, matching the exact endpoints ws-resilient-socket's
- * resync logic was written against.
+ * Builds a SocketManagerConfig for a `<symbol>@depth@100ms` diff stream +
+ * REST `/depth` resync snapshot, matching the exact endpoints
+ * ws-resilient-socket's resync logic was written against.
+ *
+ * `overrides` swaps the WS/REST origins for a benchmark run against the
+ * synthetic load generator (packages/load-generator) instead of live
+ * Binance — same message shape on both ends (see parseBinanceDiffMessage/
+ * parseBinanceSnapshot above), so no feed-parsing code needs to fork, only
+ * the origin the paths are built against. Defaults to the real Binance
+ * endpoints when omitted, so every existing call site (and the real live
+ * pages) is unaffected.
  */
-export function createBinanceDepthConfig(symbol: string): SocketManagerConfig {
+export function createBinanceDepthConfig(symbol: string, overrides?: DepthFeedOverrides): SocketManagerConfig {
   const normalized = symbol.toUpperCase();
+  const wsBase = overrides?.wsBase ?? BINANCE_WS_BASE;
+  const restBase = overrides?.restBase ?? BINANCE_REST_BASE;
   return {
-    wsUrl: `${BINANCE_WS_BASE}/${normalized.toLowerCase()}@depth@100ms`,
+    wsUrl: `${wsBase}/${normalized.toLowerCase()}@depth@100ms`,
     async fetchSnapshot() {
-      const response = await fetch(`${BINANCE_REST_BASE}?symbol=${normalized}&limit=1000`);
+      const response = await fetch(`${restBase}?symbol=${normalized}&limit=1000`);
       if (!response.ok) {
         throw new Error(`Binance depth snapshot request failed with status ${response.status}`);
       }
