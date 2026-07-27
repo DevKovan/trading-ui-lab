@@ -6,10 +6,16 @@ export interface SymbolInfo {
 }
 
 /**
- * Just BTC/USDT for now — the search UI and everything downstream of it
- * is built against this list, not a hardcoded single pair, so adding a
- * second entry here is the entire cost of supporting a new market.
+ * The search UI and everything downstream of it is built against this
+ * list, not a hardcoded single pair, so adding a market is just adding an
+ * entry here. Ordered by rough market-cap popularity on Binance spot.
  */
-export const AVAILABLE_SYMBOLS: SymbolInfo[] = [{ symbol: "BTCUSDT", base: "BTC", quote: "USDT", label: "BTC/USDT" }];
+export const AVAILABLE_SYMBOLS: SymbolInfo[] = [
+  { symbol: "BTCUSDT", base: "BTC", quote: "USDT", label: "BTC/USDT" },
+  { symbol: "ETHUSDT", base: "ETH", quote: "USDT", label: "ETH/USDT" },
+  { symbol: "BNBUSDT", base: "BNB", quote: "USDT", label: "BNB/USDT" },
+  { symbol: "SOLUSDT", base: "SOL", quote: "USDT", label: "SOL/USDT" },
+  { symbol: "XRPUSDT", base: "XRP", quote: "USDT", label: "XRP/USDT" },
+];
 
 export const DEFAULT_SYMBOL = AVAILABLE_SYMBOLS[0]!;
