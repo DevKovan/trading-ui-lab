@@ -80,7 +80,11 @@ export function OhlcChart({ symbol, interval = "1m", chartType = "candles" }: Oh
 
     const colors = readThemeColors();
     const chart = createChart(container, {
-      layout: { background: { color: "transparent" }, textColor: colors.text },
+      // The library's license requires either this logo or a text
+      // attribution + link to tradingview.com elsewhere on the page —
+      // disabling it here only stays compliant because that link exists
+      // right below the chart (see OhlcChart's returned JSX).
+      layout: { background: { color: "transparent" }, textColor: colors.text, attributionLogo: false },
       grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
       width: container.clientWidth,
       height: 420,
@@ -176,5 +180,17 @@ export function OhlcChart({ symbol, interval = "1m", chartType = "candles" }: Oh
     },
   });
 
-  return <div ref={containerRef} className="w-full" />;
+  return (
+    <div>
+      <div ref={containerRef} className="w-full" />
+      <a
+        href="https://www.tradingview.com/"
+        target="_blank"
+        rel="noreferrer"
+        className="mt-1 block text-right text-[10px] text-muted-foreground hover:underline"
+      >
+        Charts by TradingView
+      </a>
+    </div>
+  );
 }
