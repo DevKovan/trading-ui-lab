@@ -5,20 +5,12 @@ import { reconcileBufferedDiffs } from "./resync";
 import { checkDiffContinuity } from "./sequenceGap";
 import { connectionReducer, initialConnectionState, type ConnectionEvent } from "./stateMachine";
 import type { ConnectionState, DepthDiff, DepthSnapshot, PriceLevel } from "./types";
+import { defaultCreateSocket, type WebSocketLike } from "./websocket";
 
-/**
- * Minimal surface of the browser WebSocket this module depends on —
- * injectable so tests can drive the manager with a fake socket instead of
- * a real network connection.
- */
-export interface WebSocketLike {
-  send(data: string): void;
-  close(): void;
-  onopen: (() => void) | null;
-  onclose: (() => void) | null;
-  onerror: (() => void) | null;
-  onmessage: ((event: { data: string }) => void) | null;
-}
+// Re-exported for backward compatibility — WebSocketLike now lives in
+// ./websocket since createStreamManager needs it too, but this stays a
+// valid import path for anything already importing it from here.
+export type { WebSocketLike };
 
 export interface SocketManagerConfig {
   wsUrl: string;
@@ -43,10 +35,6 @@ export interface SocketManager {
 }
 
 const EMPTY_LEVELS: PriceLevel[] = [];
-
-function defaultCreateSocket(url: string): WebSocketLike {
-  return new WebSocket(url) as unknown as WebSocketLike;
-}
 
 export function createSocketManager(config: SocketManagerConfig): SocketManager {
   const createSocket = config.createSocket ?? defaultCreateSocket;

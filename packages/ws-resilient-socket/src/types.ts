@@ -25,3 +25,12 @@ export interface DepthDiff {
   bids: PriceLevel[];
   asks: PriceLevel[];
 }
+
+/** A single executed trade off the trade tape stream. */
+export interface Trade {
+  id: number;
+  price: number;
+  size: number;
+  side: "buy" | "sell";
+  timestamp: number;
+}
