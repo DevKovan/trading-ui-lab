@@ -1,8 +1,8 @@
 "use client";
 
-import { AVAILABLE_SYMBOLS, TokenIcon, type SymbolInfo } from "@trading-ui-lab/orderbook-zustand";
+import { AVAILABLE_SYMBOLS, TokenPair, type SymbolInfo } from "@trading-ui-lab/orderbook-zustand";
 import { Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -12,14 +12,39 @@ export interface SymbolSearchProps {
 }
 
 /**
- * Filters AVAILABLE_SYMBOLS client-side — only BTC/USDT exists today, so
- * every query currently either matches it or shows "No pairs found".
- * Adding a market later is adding an entry to that list; this component
- * doesn't change.
+ * Filters AVAILABLE_SYMBOLS client-side. Global Cmd/Ctrl+K focuses and
+ * opens this from anywhere on the page (the standard "jump to search"
+ * convention), Escape closes the results and blurs the input entirely —
+ * two separate steps a keyboard user would otherwise need two different
+ * keys for.
  */
 export function SymbolSearch({ value, onSelect }: SymbolSearchProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Computed after mount, not during render: `navigator` isn't available
+  // during SSR, and computing it in a lazy useState initializer would
+  // make the client's first (hydration) render disagree with the
+  // server-rendered markup. Starting at `false` and correcting after
+  // mount avoids that mismatch at the cost of one harmless frame showing
+  // the non-Mac hint on a Mac.
+  const [isMac, setIsMac] = useState(false);
+  useEffect(() => {
+    setIsMac(/Mac|iPhone|iPod|iPad/.test(navigator.platform || navigator.userAgent));
+  }, []);
+
+  useEffect(() => {
+    function onGlobalKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+      }
+    }
+    window.addEventListener("keydown", onGlobalKeyDown);
+    return () => window.removeEventListener("keydown", onGlobalKeyDown);
+  }, []);
 
   const results = AVAILABLE_SYMBOLS.filter((s) => {
     const q = query.trim().toLowerCase();
@@ -41,12 +66,13 @@ export function SymbolSearch({ value, onSelect }: SymbolSearchProps) {
             className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
           />
           <input
+            ref={inputRef}
             role="combobox"
             aria-expanded={open}
             aria-controls="symbol-search-results"
             aria-label="Search trading pairs"
-            className="h-9 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            placeholder={value.label}
+            className="h-9 w-full rounded-md border border-input bg-background pl-8 pr-14 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            placeholder="Search"
             value={query}
             onFocus={() => setOpen(true)}
             onChange={(event) => {
@@ -54,10 +80,21 @@ export function SymbolSearch({ value, onSelect }: SymbolSearchProps) {
               setOpen(true);
             }}
             onKeyDown={(event) => {
-              if (event.key === "Escape") setOpen(false);
+              if (event.key === "Escape") {
+                setOpen(false);
+                event.currentTarget.blur();
+              }
               if (event.key === "Enter" && results[0]) select(results[0]);
             }}
           />
+          {!open && query === "" ? (
+            <kbd
+              aria-hidden
+              className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-input bg-muted px-1.5 py-0.5 text-[10px] font-medium tracking-tight text-muted-foreground"
+            >
+              {isMac ? "⌘K" : "Ctrl+K"}
+            </kbd>
+          ) : null}
         </div>
       </PopoverAnchor>
       <PopoverContent
@@ -83,7 +120,7 @@ export function SymbolSearch({ value, onSelect }: SymbolSearchProps) {
               )}
               onClick={() => select(s)}
             >
-              <TokenIcon token={s.base} size={18} />
+              <TokenPair base={s.base} quote={s.quote} size={18} />
               {s.label}
             </button>
           ))
