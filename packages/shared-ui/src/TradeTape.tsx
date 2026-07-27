@@ -1,7 +1,8 @@
 import type { StreamManagerConfig, Trade } from "@trading-ui-lab/ws-resilient-socket";
-import { TradeRow, TradeRowSkeleton } from "@trading-ui-lab/shared-ui";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ConnectionStatusBadge } from "./ConnectionStatusBadge";
+import { TradeRow } from "./TradeRow";
+import { TradeRowSkeleton } from "./TradeRowSkeleton";
 import { useTradeTapeStore } from "./tradeTapeStore";
 import { useTradeTapeFeed } from "./useTradeTapeFeed";
 

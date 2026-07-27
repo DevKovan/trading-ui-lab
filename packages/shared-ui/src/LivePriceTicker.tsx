@@ -1,5 +1,5 @@
-import { Skeleton } from "@trading-ui-lab/shared-ui";
 import { useEffect, useRef, useState } from "react";
+import { Skeleton } from "./Skeleton";
 import { useTradeTapeStore } from "./tradeTapeStore";
 
 const FLASH_DURATION_MS = 500;

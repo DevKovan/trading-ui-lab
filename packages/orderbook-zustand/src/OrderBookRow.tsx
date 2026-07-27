@@ -1,7 +1,6 @@
-import { useOrderBookStore } from "./store";
+import { PriceLevelRow, PriceLevelRowSkeleton } from "@trading-ui-lab/shared-ui";
 import { levelEqual } from "./levelEquality";
-import { PriceLevelRow } from "./PriceLevelRow";
-import { PriceLevelRowSkeleton } from "./PriceLevelRowSkeleton";
+import { useOrderBookStore } from "./store";
 
 export interface OrderBookRowProps {
   index: number;

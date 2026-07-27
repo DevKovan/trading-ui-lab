@@ -1,6 +1,6 @@
 "use client";
 
-import { CHART_INTERVALS } from "@trading-ui-lab/orderbook-zustand";
+import { CHART_INTERVALS } from "@trading-ui-lab/shared-ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export interface IntervalSelectorProps {

@@ -1,6 +1,6 @@
 "use client";
 
-import { AVAILABLE_SYMBOLS, TokenPair, type SymbolInfo } from "@trading-ui-lab/orderbook-zustand";
+import { AVAILABLE_SYMBOLS, TokenPair, type SymbolInfo } from "@trading-ui-lab/shared-ui";
 import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";

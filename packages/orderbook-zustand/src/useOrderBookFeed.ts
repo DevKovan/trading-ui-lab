@@ -1,6 +1,6 @@
+import { createFrameBatcher, type FrameBatcherOptions } from "@trading-ui-lab/shared-ui";
 import { createSocketManager, type SocketManagerConfig } from "@trading-ui-lab/ws-resilient-socket";
 import { useEffect, useMemo } from "react";
-import { createFrameBatcher, type FrameBatcherOptions } from "./frameBatcher";
 import { useOrderBookStore } from "./store";
 
 /**

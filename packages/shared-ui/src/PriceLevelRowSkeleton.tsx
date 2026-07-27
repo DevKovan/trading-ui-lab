@@ -1,4 +1,4 @@
-import { Skeleton } from "@trading-ui-lab/shared-ui";
+import { Skeleton } from "./Skeleton";
 
 /**
  * Same grid/padding as PriceLevelRow, so a row occupies its final height

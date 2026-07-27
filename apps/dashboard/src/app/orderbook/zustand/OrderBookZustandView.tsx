@@ -1,5 +1,6 @@
 "use client";
 
+import { OrderBookRow, useOrderBookFeed, useOrderBookStore } from "@trading-ui-lab/orderbook-zustand";
 import {
   ConnectionStatusBadge,
   createBinanceDepthConfig,
@@ -7,14 +8,11 @@ import {
   DEFAULT_INTERVAL,
   DEFAULT_SYMBOL,
   LivePriceTicker,
-  OrderBookRow,
   TokenPair,
   TradeTape,
-  useOrderBookFeed,
-  useOrderBookStore,
   useTradeTapeStore,
   type SymbolInfo,
-} from "@trading-ui-lab/orderbook-zustand";
+} from "@trading-ui-lab/shared-ui";
 import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { ChartTypeToggle } from "@/components/chart-type-toggle";
 import { IntervalSelector } from "@/components/interval-selector";

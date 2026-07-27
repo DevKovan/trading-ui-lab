@@ -1,7 +1,6 @@
 "use client";
 
-import { fetchKlines, toHeikinAshi, useKlineFeed, type Candle } from "@trading-ui-lab/orderbook-zustand";
-import { Skeleton } from "@trading-ui-lab/shared-ui";
+import { fetchKlines, Skeleton, toHeikinAshi, useKlineFeed, type Candle } from "@trading-ui-lab/shared-ui";
 import {
   CandlestickSeries,
   createChart,
