@@ -10,7 +10,7 @@ _No results yet. Both order book variants (A: Zustand, B: Jotai) are now impleme
 
 ## Lighthouse: every theme preset × mode combination
 
-Run 2026-07-26 via `pnpm --filter @trading-ui-lab/dashboard lhci` (`apps/dashboard/lighthouserc.cjs`), desktop config, against a production build (`next build && next start`), one run per combination, driven by the `?theme=&mode=` URL params documented in `src/lib/theme-preset-script.ts`. CI gate: Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 95 — fails the build if any combination drops below.
+Run 2026-07-26 via `pnpm --filter @trading-ui-lab/dashboard lhci` (`apps/dashboard/lighthouserc.cjs`), desktop config, against a production build (`next build && next start`), driven by the `?theme=&mode=` URL params documented in `src/lib/theme-preset-script.ts`. CI gate: Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 95 — fails the build if any combination drops below. Table below is from the original single-run pass; config is now 3 runs/combination with LHCI's default median scoring (see note below) — numbers not yet refreshed against that.
 
 | Preset | Mode | Performance | Accessibility | Best Practices | SEO |
 |---|---|---|---|---|---|
@@ -25,7 +25,7 @@ Run 2026-07-26 via `pnpm --filter @trading-ui-lab/dashboard lhci` (`apps/dashboa
 | Amber | Light | 99 | 100 | 100 | 100 |
 | Amber | Dark | 100 | 100 | 100 | 100 |
 
-All 10 combinations pass every threshold with margin. The two 99s (Institutional Dark, Amber Light) are single-point performance-metric variance between runs (this is a `numberOfRuns: 1` config, chosen for CI speed over an averaged multi-run score) — not a real per-theme cost, since a preset swap is a pure CSS custom-property change with zero JS/layout difference between combinations.
+All 10 combinations passed every threshold with margin at the time of this run. The two 99s (Institutional Dark, Amber Light) were single-point performance-metric variance between runs, not a real per-theme cost — a preset swap is a pure CSS custom-property change with zero JS/layout difference between combinations. That variance is exactly why `numberOfRuns: 1` (the original config, chosen for CI speed) turned out to be too fragile on shared CI runners: a single bad sample under CPU contention was enough to fail the whole job on a build that hadn't regressed. Now 3 runs per combination, median-scored.
 
 The Accessibility category being 100 across the board isn't a coincidence: the [WCAG contrast audit](../apps/dashboard/src/app/globals.contrast.test.ts) that runs as a fast unit test on every change catches contrast regressions before they'd ever reach a Lighthouse run — the two checks are deliberately redundant, one fast and code-level, one slower and browser-level, so a real accessibility bug would have to slip past both to ship.
 
