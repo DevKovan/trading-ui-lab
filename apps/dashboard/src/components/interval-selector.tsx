@@ -1,7 +1,7 @@
 "use client";
 
 import { CHART_INTERVALS } from "@trading-ui-lab/orderbook-zustand";
-import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export interface IntervalSelectorProps {
   value: string;
@@ -10,21 +10,17 @@ export interface IntervalSelectorProps {
 
 export function IntervalSelector({ value, onChange }: IntervalSelectorProps) {
   return (
-    <div role="radiogroup" aria-label="Chart interval" className="flex gap-1 rounded-md border border-input p-1">
-      {CHART_INTERVALS.map((option) => (
-        <Button
-          key={option.value}
-          type="button"
-          size="sm"
-          variant={value === option.value ? "secondary" : "ghost"}
-          className="h-6 px-2 text-xs"
-          role="radio"
-          aria-checked={value === option.value}
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </Button>
-      ))}
-    </div>
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger aria-label="Chart interval" className="w-[4.5rem]">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {CHART_INTERVALS.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
