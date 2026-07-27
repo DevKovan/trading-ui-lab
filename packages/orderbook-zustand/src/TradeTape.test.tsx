@@ -38,6 +38,32 @@ describe("TradeTape", () => {
     expect(screen.getAllByRole("row", { hidden: true })).toHaveLength(20);
   });
 
+  it("fills the remaining slots with skeletons when only some of the 20 rows have real trades", () => {
+    useTradeTapeStore.setState({
+      connectionState: "live",
+      trades: Array.from({ length: 8 }, (_, i) => ({
+        id: i,
+        price: 100 + i,
+        size: 1,
+        side: "buy" as const,
+        timestamp: i,
+      })),
+    });
+
+    render(
+      <TradeTape
+        config={{ wsUrl: "ws://test", parseMessage: (raw) => JSON.parse(raw), createSocket: () => new FakeSocket() }}
+      />,
+    );
+
+    // 8 real (visible) rows, 12 skeleton rows filling the rest of the
+    // fixed 20-row slot — a past bug left the remaining 12 as blank space
+    // instead, since skeletons only ever appeared at zero trades, not on
+    // a partial fill.
+    expect(screen.getAllByRole("row")).toHaveLength(8);
+    expect(screen.getAllByRole("row", { hidden: true })).toHaveLength(20);
+  });
+
   it("renders trades from the store, newest first, without re-fetching them itself", () => {
     useTradeTapeStore.setState({
       connectionState: "live",

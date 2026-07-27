@@ -45,11 +45,15 @@ const skeletonRowKeys = Array.from({ length: SKELETON_ROW_COUNT }, (_, i) => i);
  * than hardcoded as a pixel guess, so it stays correct if font size,
  * theme, or the header's own content ever changes.
  *
- * The header, column labels, and scroll area are always rendered — while
- * no trades have arrived yet, skeleton rows fill the same 20-row slot the
- * order book fills with its own skeletons, rather than a one-line
- * placeholder that would make this panel's height (and the number of
- * rows shown) jump once the first trade lands.
+ * The header, column labels, and scroll area are always rendered.
+ * Skeleton rows fill out the remainder of a fixed 20-row slot — the same
+ * one the order book fills with its own per-index skeletons — whenever
+ * fewer than 20 real trades have arrived, not only when there are none
+ * yet: a partial fill (say 8 real trades early on) would otherwise leave
+ * 12 rows of blank space below them instead of a stable, always-full
+ * panel. That's what actually keeps this panel's visible height/row
+ * count matching the order book's continuously, not just at the two
+ * endpoints (nothing loaded / fully loaded).
  */
 export function TradeTape({ config, maxHeightPx = DEFAULT_MAX_HEIGHT_PX }: TradeTapeProps) {
   useTradeTapeFeed(config);
@@ -90,11 +94,12 @@ export function TradeTape({ config, maxHeightPx = DEFAULT_MAX_HEIGHT_PX }: Trade
         style={{ maxHeight: Math.max(0, maxHeightPx - overheadHeight) }}
       >
         <div role="rowgroup">
-          {trades.length === 0
-            ? skeletonRowKeys.map((key) => <TradeRowSkeleton key={key} />)
-            : trades.map((trade) => (
-                <TradeRow key={trade.id} price={trade.price} size={trade.size} side={trade.side} time={trade.timestamp} />
-              ))}
+          {trades.map((trade) => (
+            <TradeRow key={trade.id} price={trade.price} size={trade.size} side={trade.side} time={trade.timestamp} />
+          ))}
+          {skeletonRowKeys.slice(trades.length).map((key) => (
+            <TradeRowSkeleton key={key} />
+          ))}
         </div>
       </div>
     </div>
