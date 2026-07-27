@@ -11,6 +11,7 @@ import { SettingsMenu } from "@/components/settings-menu";
 // (Jotai, canvas, multi-symbol variants, ...) as they're built.
 const ROUTE_LABELS: Record<string, string> = {
   "/orderbook/zustand": "Zustand + selectors",
+  "/orderbook/jotai": "Jotai atom-per-level",
 };
 
 export function AppHeader() {

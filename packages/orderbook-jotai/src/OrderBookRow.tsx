@@ -21,7 +21,8 @@ export interface OrderBookRowProps {
 const priceAtIndexAtomFamily = atomFamily((key: `${OrderBookRowProps["side"]}:${number}`) => {
   const [side, indexStr] = key.split(":") as [OrderBookRowProps["side"], string];
   const index = Number(indexStr);
-  return selectAtom(bookOrderAtom, (order) => order[side][index]);
+  const orderKey = side === "bid" ? "bids" : "asks";
+  return selectAtom(bookOrderAtom, (order) => order[orderKey][index]);
 });
 
 const EMPTY_LEVEL_ATOM = atom<PriceLevel | undefined>(undefined);
