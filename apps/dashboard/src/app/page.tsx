@@ -1,4 +1,4 @@
-import { Atom, BarChart3, Rows3 } from "lucide-react";
+import { Atom, BarChart3, LayoutGrid, Rows3 } from "lucide-react";
 import Link from "next/link";
 
 interface VariantRoute {
@@ -11,6 +11,7 @@ interface VariantRoute {
 const routes: VariantRoute[] = [
   { href: "/orderbook/zustand", title: "Order Book", technique: "Zustand + selectors", icon: Rows3 },
   { href: "/orderbook/jotai", title: "Order Book", technique: "Jotai atom-per-level", icon: Atom },
+  { href: "/multi-symbol/virtualized", title: "Multi-Symbol Dashboard", technique: "react-window + Zustand", icon: LayoutGrid },
   { href: "/benchmark", title: "Benchmark", technique: "Zustand vs Jotai under synthetic load", icon: BarChart3 },
 ];
 
