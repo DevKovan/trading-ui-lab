@@ -1,3 +1,4 @@
+import { Skeleton } from "@trading-ui-lab/shared-ui";
 import { useEffect, useRef, useState } from "react";
 import { useTradeTapeStore } from "./tradeTapeStore";
 
@@ -30,7 +31,11 @@ export function LivePriceTicker() {
   }, [price]);
 
   if (price === undefined) {
-    return null;
+    // Same box as the real price (text-2xl line-height, roughly a
+    // 6-digit price's width) rather than nothing — this is what used to
+    // make the header jump in height the instant the first trade landed,
+    // since the h1 above had nothing below it to hold that space open.
+    return <Skeleton className="h-8 w-32" />;
   }
 
   return (

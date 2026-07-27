@@ -15,9 +15,13 @@ describe("LivePriceTicker", () => {
     vi.useRealTimers();
   });
 
-  it("renders nothing before any trade has arrived", () => {
+  it("renders a same-sized skeleton (not nothing) before any trade has arrived", () => {
     const { container } = render(<LivePriceTicker />);
-    expect(container.firstChild).toBeNull();
+    // Not null: an empty header used to be exactly what let it collapse
+    // to zero height, so the real price's arrival grew the header and
+    // shifted the layout underneath it.
+    expect(container.firstChild).not.toBeNull();
+    expect((container.firstChild as HTMLElement).getAttribute("aria-hidden")).toBe("true");
   });
 
   it("renders the latest trade price", () => {

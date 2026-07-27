@@ -29,6 +29,30 @@ test("Escape closes the results and blurs the input", async ({ page }) => {
   await expect(input).not.toBeFocused();
 });
 
+test("the Cmd+K hint sizes the ⌘ symbol and K letter separately, not as one bare string", async ({ page }) => {
+  // Forced regardless of the host OS actually running this test (a CI
+  // runner is typically Linux) — the ⌘-vs-Ctrl+ choice is a separate,
+  // already-covered concern; this test is specifically about the Mac
+  // hint's glyph-sizing fix, which needs to render deterministically to
+  // assert on.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "platform", { value: "MacIntel" });
+  });
+  await page.goto("/orderbook/zustand");
+  const kbd = page.locator("kbd");
+  await expect(kbd).toHaveText("⌘K");
+
+  // A literal "⌘K" string renders the ⌘ glyph visibly smaller/fainter
+  // than the K at the same font-size in most fonts — the fix wraps each
+  // in its own span so the symbol can be sized up independently. This
+  // asserts the structure that fix depends on, not just that the text
+  // "looks right" (which isn't something a DOM assertion can judge).
+  const spans = kbd.locator("span");
+  await expect(spans).toHaveCount(2);
+  const fontSizes = await spans.evaluateAll((els) => els.map((el) => getComputedStyle(el).fontSize));
+  expect(fontSizes[0]).not.toBe(fontSizes[1]);
+});
+
 test("each result shows both the base and quote token icons", async ({ page }) => {
   await page.goto("/orderbook/zustand");
   await page.getByRole("combobox", { name: "Search trading pairs" }).click();

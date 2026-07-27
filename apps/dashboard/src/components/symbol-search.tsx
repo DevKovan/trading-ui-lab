@@ -90,9 +90,15 @@ export function SymbolSearch({ value, onSelect }: SymbolSearchProps) {
           {!open && query === "" ? (
             <kbd
               aria-hidden
-              className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-input bg-muted px-1.5 py-0.5 text-[10px] font-medium tracking-tight text-muted-foreground"
+              className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded border border-input bg-muted px-1.5 py-0.5 font-medium leading-none text-muted-foreground"
             >
-              {isMac ? "⌘K" : "Ctrl+K"}
+              {/* The ⌘ glyph renders noticeably smaller than a same-font-size
+                 letter in most fonts — a literal same-font-size "⌘K" string
+                 reads as visually mismatched (K looks bold/large, ⌘ looks
+                 tiny/faint). Sizing the symbol up on its own span is the
+                 standard fix, so the two "keys" read as equal weight. */}
+              {isMac ? <span className="text-sm leading-none">⌘</span> : <span className="text-[10px] leading-none">Ctrl+</span>}
+              <span className="text-[10px] leading-none">K</span>
             </kbd>
           ) : null}
         </div>

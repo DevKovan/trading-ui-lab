@@ -16,6 +16,33 @@ test("order book connects to the live Binance feed and renders real levels", asy
   await expect(bidRows.first()).toBeVisible();
 });
 
+test("the live price arriving does not shift the header layout", async ({ page }) => {
+  await page.goto("/orderbook/zustand");
+
+  const header = page.locator("h1").locator("xpath=..");
+  await expect(header).toBeVisible();
+
+  // Measured before any trade has arrived — LivePriceTicker used to
+  // render nothing here, so the header was just the h1's own height
+  // until the first trade landed and the price line popped in below it,
+  // growing the header (and shifting whatever else shares its flex row)
+  // by that line's height.
+  const before = await header.boundingBox();
+
+  // Wait for the *real* price text specifically (a number), not just any
+  // sibling of the h1 — the skeleton placeholder is a sibling too, from
+  // the very first render, so that alone wouldn't distinguish before/after.
+  await expect(header.getByText(/^\d+\.\d{2}$/)).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(500);
+
+  const after = await header.boundingBox();
+
+  expect(before).not.toBeNull();
+  expect(after).not.toBeNull();
+  expect(after!.height).toBeCloseTo(before!.height, 0);
+  expect(after!.y).toBeCloseTo(before!.y, 0);
+});
+
 test("trade tape connects to the live Binance trade stream and renders real trades", async ({ page }) => {
   await page.goto("/orderbook/zustand");
 
