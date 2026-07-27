@@ -410,3 +410,40 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  /*
+   * A slim scrollbar that's invisible until the container is hovered or
+   * focused — for internally-scrolling panels (the trade tape) where a
+   * permanently-visible scrollbar would compete with the content for
+   * attention. Focus-visibility matters as much as hover here: this
+   * container is keyboard-focusable (tabIndex=0) precisely so it can be
+   * scrolled with arrow keys, and a scrollbar that only ever appears on
+   * mouse hover would give keyboard users no visible affordance that
+   * they've reached a scrollable region. Covers both Firefox
+   * (scrollbar-width/-color) and WebKit/Blink (::-webkit-scrollbar),
+   * since neither is optional in a cross-browser portfolio piece.
+   */
+  .scrollbar-hover {
+    scrollbar-width: none;
+  }
+  .scrollbar-hover:hover,
+  .scrollbar-hover:focus-visible {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.4) transparent;
+  }
+  .scrollbar-hover::-webkit-scrollbar {
+    width: 6px;
+  }
+  .scrollbar-hover::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-hover::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border-radius: 9999px;
+  }
+  .scrollbar-hover:hover::-webkit-scrollbar-thumb,
+  .scrollbar-hover:focus-visible::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.4);
+  }
+}

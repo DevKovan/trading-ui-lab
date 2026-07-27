@@ -5,12 +5,12 @@ export interface ConnectionStatusBadgeProps {
 }
 
 const STYLES: Record<ConnectionState, { label: string; className: string; dot: string }> = {
-  live: { label: "live", className: "bg-bid/15 text-bid", dot: "bg-bid" },
-  stale: { label: "stale", className: "bg-warning/15 text-warning", dot: "bg-warning" },
-  connecting: { label: "connecting", className: "bg-warning/15 text-warning", dot: "bg-warning animate-pulse" },
-  syncing: { label: "syncing", className: "bg-warning/15 text-warning", dot: "bg-warning animate-pulse" },
-  reconnecting: { label: "reconnecting", className: "bg-ask/15 text-ask", dot: "bg-ask animate-pulse" },
-  disconnected: { label: "disconnected", className: "bg-muted text-muted-foreground", dot: "bg-muted-foreground" },
+  live: { label: "LIVE", className: "bg-bid/15 text-bid", dot: "bg-bid" },
+  stale: { label: "STALE", className: "bg-warning/15 text-warning", dot: "bg-warning" },
+  connecting: { label: "CONNECTING", className: "bg-warning/15 text-warning", dot: "bg-warning animate-pulse" },
+  syncing: { label: "SYNCING", className: "bg-warning/15 text-warning", dot: "bg-warning animate-pulse" },
+  reconnecting: { label: "RECONNECTING", className: "bg-ask/15 text-ask", dot: "bg-ask animate-pulse" },
+  disconnected: { label: "DISCONNECTED", className: "bg-muted text-muted-foreground", dot: "bg-muted-foreground" },
 };
 
 /**

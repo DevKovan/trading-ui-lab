@@ -4,14 +4,19 @@ import {
   AVAILABLE_SYMBOLS,
   ConnectionStatusBadge,
   createBinanceDepthConfig,
+  createBinanceTradeConfig,
   DEFAULT_INTERVAL,
   DEFAULT_SYMBOL,
+  LivePriceTicker,
   OrderBookRow,
+  TokenIcon,
+  TradeTape,
   useOrderBookFeed,
   useOrderBookStore,
+  useTradeTapeStore,
   type SymbolInfo,
 } from "@trading-ui-lab/orderbook-zustand";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { ChartTypeToggle } from "@/components/chart-type-toggle";
 import { IntervalSelector } from "@/components/interval-selector";
 import { OhlcChart, type ChartType } from "@/components/ohlc-chart";
@@ -47,7 +52,7 @@ function BookColumn({ side }: { side: "bid" | "ask" }) {
  * too; otherwise the previous symbol's stale levels would render for a
  * moment under the new symbol's label before real data arrives.
  */
-function OrderBookLive({ symbol }: { symbol: SymbolInfo }) {
+function OrderBookLive({ symbol, contentRef }: { symbol: SymbolInfo; contentRef: Ref<HTMLDivElement> }) {
   const config = useMemo(() => createBinanceDepthConfig(symbol.symbol), [symbol.symbol]);
 
   useEffect(() => {
@@ -60,23 +65,48 @@ function OrderBookLive({ symbol }: { symbol: SymbolInfo }) {
 
   return (
     <div className="min-w-0">
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-sm font-medium text-muted-foreground">Order book</h2>
-        <div aria-live="polite">
-          <ConnectionStatusBadge state={connectionState} />
+      {/* contentRef sits one level inside the actual grid item (the div
+         above): a grid item gets stretched to the row's height by
+         `align-items: stretch`, but this inner div is a plain block, not
+         itself a grid item, so it keeps its own natural content height
+         regardless of how tall its stretched parent is measured elsewhere
+         — which is exactly what the trade tape's height-match needs to
+         read, not the (circularly-inflatable) stretched box. */}
+      <div ref={contentRef}>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-sm font-medium text-muted-foreground">Order book</h2>
+          <div aria-live="polite">
+            <ConnectionStatusBadge state={connectionState} />
+          </div>
         </div>
-      </div>
 
-      {!hasData ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">Connecting to the live order book…</p>
-      ) : (
-        <div className="grid grid-cols-2 gap-4">
-          <BookColumn side="bid" />
-          <BookColumn side="ask" />
-        </div>
-      )}
+        {!hasData ? (
+          <p className="py-12 text-center text-sm text-muted-foreground">Connecting to the live order book…</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-4">
+            <BookColumn side="bid" />
+            <BookColumn side="ask" />
+          </div>
+        )}
+      </div>
     </div>
   );
+}
+
+/**
+ * Same remount-on-symbol rationale as OrderBookLive, including resetting
+ * the module-level store on symbol change so the previous pair's trades
+ * (and the header's LivePriceTicker, which reads the same store) don't
+ * render stale under the new symbol's label for a moment.
+ */
+function TradeTapeLive({ symbol, maxHeightPx }: { symbol: SymbolInfo; maxHeightPx: number | undefined }) {
+  const config = useMemo(() => createBinanceTradeConfig(symbol.symbol), [symbol.symbol]);
+
+  useEffect(() => {
+    useTradeTapeStore.setState({ connectionState: "disconnected", trades: [] });
+  }, [symbol.symbol]);
+
+  return <TradeTape config={config} maxHeightPx={maxHeightPx} />;
 }
 
 export function OrderBookZustandView() {
@@ -84,19 +114,63 @@ export function OrderBookZustandView() {
   const [interval, setChartInterval] = useState(DEFAULT_INTERVAL);
   const [chartType, setChartType] = useState<ChartType>("candles");
 
+  // Measured (not assumed) height of the order book panel, so the trade
+  // tape's scroll cap actually matches it instead of guessing a pixel
+  // value — see TradeTape's own doc comment for why CSS-only grid stretch
+  // doesn't work here (100 real rows have real max-content height, unlike
+  // the chart's near-zero-intrinsic-size canvas).
+  //
+  // A callback ref rather than useRef+useEffect: OrderBookLive remounts on
+  // symbol change (`key={symbol.symbol}`), which swaps in a brand new DOM
+  // node. A one-time effect would still be observing the old, by-then-
+  // detached node; a callback ref re-fires (dis)connecting the observer
+  // every time the underlying node actually changes.
+  const orderBookObserverRef = useRef<ResizeObserver | null>(null);
+  const [orderBookHeight, setOrderBookHeight] = useState<number | undefined>(undefined);
+  const orderBookRef = useCallback((el: HTMLDivElement | null) => {
+    orderBookObserverRef.current?.disconnect();
+    orderBookObserverRef.current = null;
+    if (!el) {
+      return;
+    }
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) {
+        setOrderBookHeight(entry.contentRect.height);
+      }
+    });
+    observer.observe(el);
+    orderBookObserverRef.current = observer;
+  }, []);
+
   return (
     <main className="container flex flex-col gap-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">{symbol.label} — Zustand + selectors</h1>
+        <div className="flex items-center gap-3">
+          {/* Overlapping base+quote logos, front icon separated from the
+             one behind it by a background-colored ring — the standard
+             "pair" avatar-stack treatment. */}
+          <div className="flex items-center">
+            <TokenIcon token={symbol.base} size={32} />
+            <TokenIcon token={symbol.quote} size={32} className="-ml-3 ring-2 ring-background" />
+          </div>
+          <div>
+            <h1 className="text-xl font-semibold tracking-tight">{symbol.label}</h1>
+            <LivePriceTicker />
+          </div>
+        </div>
         <SymbolSearch value={symbol} onSelect={setSymbol} />
       </div>
 
-      {/* items-stretch (grid's default) sizes both panels to the taller
-         one's natural height — the order book, since its row count is
-         fixed. The chart panel's flex-col + h-full below is what makes
-         the chart itself actually fill that stretched height rather than
-         leaving a gap under a fixed-size chart. */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
+      {/* items-stretch (grid's default) sizes the chart/order-book row to
+         the order book's natural height (fixed row count). The chart
+         panel's flex-col + h-full below fills that stretched height the
+         same way. The trade tape is different: its own content (~100 rows)
+         has real height of its own, so instead of relying on grid stretch
+         (which would let it grow the row instead of being clipped — see
+         TradeTape's doc comment) its scroll cap is the order book's height,
+         measured via ResizeObserver above and passed down as maxHeightPx. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr_1fr]">
         <div className="flex min-w-0 flex-col">
           <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-medium text-muted-foreground">{symbol.label}</h2>
@@ -112,7 +186,8 @@ export function OrderBookZustandView() {
             <OhlcChart key={`${symbol.symbol}-${interval}`} symbol={symbol.symbol} interval={interval} chartType={chartType} />
           </div>
         </div>
-        <OrderBookLive key={symbol.symbol} symbol={symbol} />
+        <OrderBookLive key={symbol.symbol} symbol={symbol} contentRef={orderBookRef} />
+        <TradeTapeLive key={symbol.symbol} symbol={symbol} maxHeightPx={orderBookHeight} />
       </div>
 
       {AVAILABLE_SYMBOLS.length === 1 ? (

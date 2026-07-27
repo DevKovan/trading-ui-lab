@@ -1,6 +1,8 @@
 export interface TokenIconProps {
   token: string;
   size?: number;
+  /** For composing overlapping icon stacks (e.g. a pair's base+quote logos) — merged onto the root span. */
+  className?: string;
 }
 
 /**
@@ -14,7 +16,7 @@ const TOKEN_STYLES: Record<string, { bg: string; fg: string; glyph: string }> = 
   USDT: { bg: "#26A17B", fg: "#FFFFFF", glyph: "₮" },
 };
 
-export function TokenIcon({ token, size = 20 }: TokenIconProps) {
+export function TokenIcon({ token, size = 20, className = "" }: TokenIconProps) {
   const style = TOKEN_STYLES[token];
   const bg = style?.bg ?? "hsl(var(--muted))";
   const fg = style?.fg ?? "hsl(var(--muted-foreground))";
@@ -23,7 +25,7 @@ export function TokenIcon({ token, size = 20 }: TokenIconProps) {
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-full font-bold leading-none"
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold leading-none ${className}`}
       style={{ width: size, height: size, backgroundColor: bg, color: fg, fontSize: size * 0.55 }}
     >
       {glyph}
