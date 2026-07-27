@@ -91,19 +91,26 @@ export function OrderBookZustandView() {
         <SymbolSearch value={symbol} onSelect={setSymbol} />
       </div>
 
+      {/* items-stretch (grid's default) sizes both panels to the taller
+         one's natural height — the order book, since its row count is
+         fixed. The chart panel's flex-col + h-full below is what makes
+         the chart itself actually fill that stretched height rather than
+         leaving a gap under a fixed-size chart. */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
-        <div className="min-w-0">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-col">
+          <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-medium text-muted-foreground">{symbol.label}</h2>
             <div className="flex flex-wrap items-center gap-2">
               <IntervalSelector value={interval} onChange={setChartInterval} />
               <ChartTypeToggle value={chartType} onChange={setChartType} />
             </div>
           </div>
-          {/* Changing symbol/interval remounts the chart (new WS
-             subscription + fresh history); toggling chart type is just a
-             display transform on already-loaded data and doesn't. */}
-          <OhlcChart key={`${symbol.symbol}-${interval}`} symbol={symbol.symbol} interval={interval} chartType={chartType} />
+          <div className="min-h-0 flex-1">
+            {/* Changing symbol/interval remounts the chart (new WS
+               subscription + fresh history); toggling chart type is just
+               a display transform on already-loaded data and doesn't. */}
+            <OhlcChart key={`${symbol.symbol}-${interval}`} symbol={symbol.symbol} interval={interval} chartType={chartType} />
+          </div>
         </div>
         <OrderBookLive key={symbol.symbol} symbol={symbol} />
       </div>

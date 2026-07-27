@@ -87,7 +87,12 @@ export function OhlcChart({ symbol, interval = "1m", chartType = "candles" }: Oh
       layout: { background: { color: "transparent" }, textColor: colors.text, attributionLogo: false },
       grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
       width: container.clientWidth,
-      height: 420,
+      // Falls back to 420 only for the (rare) case layout hasn't run yet
+      // when this effect fires; the resize observer below corrects it
+      // immediately after. Filling the container's actual height — set
+      // by the parent grid stretching this panel to match the order
+      // book's height — is what keeps the two panels the same height.
+      height: container.clientHeight || 420,
       timeScale: { timeVisible: true },
     });
     const series = chart.addSeries(CandlestickSeries, {
@@ -114,7 +119,7 @@ export function OhlcChart({ symbol, interval = "1m", chartType = "candles" }: Oh
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
 
     const resizeObserver = new ResizeObserver(() => {
-      chart.applyOptions({ width: container.clientWidth });
+      chart.applyOptions({ width: container.clientWidth, height: container.clientHeight });
     });
     resizeObserver.observe(container);
 
@@ -181,13 +186,13 @@ export function OhlcChart({ symbol, interval = "1m", chartType = "candles" }: Oh
   });
 
   return (
-    <div>
-      <div ref={containerRef} className="w-full" />
+    <div className="flex h-full flex-col">
+      <div ref={containerRef} className="w-full flex-1" />
       <a
         href="https://www.tradingview.com/"
         target="_blank"
         rel="noreferrer"
-        className="mt-1 block text-right text-[10px] text-muted-foreground hover:underline"
+        className="mt-1 block shrink-0 text-right text-[9px] text-muted-foreground/50 hover:text-muted-foreground hover:underline"
       >
         Charts by TradingView
       </a>
