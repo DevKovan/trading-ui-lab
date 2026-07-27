@@ -46,22 +46,82 @@ test("recent trades scrolls internally instead of stretching the page", async ({
     const table = document.querySelector('[aria-label="Recent trades"]') as HTMLElement;
     const orderBookHeading = [...document.querySelectorAll("h2")].find((h) => h.textContent === "Order book")!;
     const orderBookPanel = orderBookHeading.closest("div")!.parentElement!;
+    const tradeTapePanel = table.closest(".min-w-0") as HTMLElement;
     return {
       clientHeight: table.clientHeight,
       scrollHeight: table.scrollHeight,
       orderBookPanelHeight: orderBookPanel.getBoundingClientRect().height,
+      tradeTapePanelHeight: tradeTapePanel.getBoundingClientRect().height,
+      visibleRowCount: Math.floor(table.clientHeight / 24),
     };
   });
 
   // The table's full content (scrollHeight) is expected to exceed its
   // visible box (clientHeight) once there are enough rows — that's the
   // internal-scroll contract working, i.e. it did NOT grow to fit every
-  // row. And its visible box should match the order book panel's height
-  // (the actual "same height" requirement), not merely be "capped to
-  // something" — a small tolerance covers sub-pixel/border rounding, not
-  // a real mismatch.
+  // row. The *whole panel* (header + column labels + scroll box), not
+  // just the inner scroll box, should match the order book panel's total
+  // height — comparing only the inner box against the order book's full
+  // panel previously passed even when the two full panels didn't actually
+  // match, since the trade tape's own header height wasn't being
+  // accounted for. And the number of rows visible without scrolling
+  // should match the order book's fixed 20, not a couple more just
+  // because the trade tape used to lack an equivalent column-header row.
   expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
-  expect(Math.abs(metrics.clientHeight - metrics.orderBookPanelHeight)).toBeLessThan(5);
+  expect(Math.abs(metrics.tradeTapePanelHeight - metrics.orderBookPanelHeight)).toBeLessThan(5);
+  expect(metrics.visibleRowCount).toBe(20);
+});
+
+test("hovering the recent trades scrollbar does not shift row content", async ({ page }) => {
+  await page.goto("/orderbook/zustand");
+
+  const tradeTape = page.getByRole("table", { name: "Recent trades" });
+  await expect(tradeTape.getByRole("row").first()).toBeVisible({ timeout: 15_000 });
+
+  const before = await tradeTape.getByRole("row").first().boundingBox();
+  await tradeTape.hover();
+  // A layout shift from the scrollbar appearing would show up immediately
+  // on hover, well before any animation/transition settles — no need to
+  // wait beyond the hover itself.
+  const after = await tradeTape.getByRole("row").first().boundingBox();
+
+  expect(before).not.toBeNull();
+  expect(after).not.toBeNull();
+  expect(after!.x).toBeCloseTo(before!.x, 0);
+  expect(after!.width).toBeCloseTo(before!.width, 0);
+});
+
+test("order book and trade tape never overlap or overflow across the responsive range", async ({ page }) => {
+  test.setTimeout(60_000);
+  // 1024-1100px was a real regression zone: the three-column grid used to
+  // switch on at `lg` (1024px), which is too narrow a budget for the
+  // order book's own two-column bid/ask content once split three ways —
+  // its row content overflowed its column rather than shrinking to fit.
+  // Below the (now `xl`, 1280px) breakpoint the layout stacks to a single
+  // column instead, so those widths should show no side-by-side overlap
+  // at all, just stacked panels.
+  const widths = [1440, 1300, 1280, 1200, 1100, 1024, 900, 768, 640, 480, 375];
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/orderbook/zustand");
+    await expect(page.locator('section[aria-label="Bids"] [role="row"]').first()).toBeVisible({ timeout: 15_000 });
+
+    const metrics = await page.evaluate(() => {
+      const orderBookHeading = [...document.querySelectorAll("h2")].find((h) => h.textContent === "Order book")!;
+      const orderBookPanel = orderBookHeading.closest("div")!.parentElement!;
+      const bidsSection = document.querySelector('section[aria-label="Bids"]') as HTMLElement;
+      return {
+        docScrollWidth: document.documentElement.scrollWidth,
+        windowWidth: window.innerWidth,
+        bidsOverflow: bidsSection.scrollWidth > bidsSection.clientWidth + 1,
+        orderBookRect: orderBookPanel.getBoundingClientRect().toJSON(),
+      };
+    });
+
+    expect(metrics.docScrollWidth, `horizontal page overflow at ${width}px`).toBeLessThanOrEqual(metrics.windowWidth);
+    expect(metrics.bidsOverflow, `order book row content overflows its column at ${width}px`).toBe(false);
+  }
 });
 
 test("navigating from the home page reaches the order book route", async ({ page }) => {

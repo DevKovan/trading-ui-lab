@@ -423,13 +423,25 @@
    * they've reached a scrollable region. Covers both Firefox
    * (scrollbar-width/-color) and WebKit/Blink (::-webkit-scrollbar),
    * since neither is optional in a cross-browser portfolio piece.
+   *
+   * `scrollbar-width` and the webkit scrollbar's own `width` are both
+   * constant (`thin` / `6px`) regardless of hover state — only the
+   * *color* toggles between transparent and visible. An earlier version
+   * toggled `scrollbar-width: none -> thin`, which changes how much
+   * layout space Firefox reserves for the gutter, shifting the row
+   * content sideways by that width the instant the mouse entered the
+   * panel. `scrollbar-gutter: stable` is the second half of that fix —
+   * it keeps the reserved gutter constant even while the scrollbar
+   * itself is invisible, rather than relying on the always-thin trick
+   * alone to prevent reflow.
    */
   .scrollbar-hover {
-    scrollbar-width: none;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+    scrollbar-color: transparent transparent;
   }
   .scrollbar-hover:hover,
   .scrollbar-hover:focus-visible {
-    scrollbar-width: thin;
     scrollbar-color: hsl(var(--muted-foreground) / 0.4) transparent;
   }
   .scrollbar-hover::-webkit-scrollbar {

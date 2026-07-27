@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  AVAILABLE_SYMBOLS,
   ConnectionStatusBadge,
   createBinanceDepthConfig,
   createBinanceTradeConfig,
@@ -9,7 +8,7 @@ import {
   DEFAULT_SYMBOL,
   LivePriceTicker,
   OrderBookRow,
-  TokenIcon,
+  TokenPair,
   TradeTape,
   useOrderBookFeed,
   useOrderBookStore,
@@ -61,7 +60,6 @@ function OrderBookLive({ symbol, contentRef }: { symbol: SymbolInfo; contentRef:
 
   useOrderBookFeed(config);
   const connectionState = useOrderBookStore((s) => s.connectionState);
-  const hasData = useOrderBookStore((s) => s.bids.length > 0 || s.asks.length > 0);
 
   return (
     <div className="min-w-0">
@@ -80,14 +78,15 @@ function OrderBookLive({ symbol, contentRef }: { symbol: SymbolInfo; contentRef:
           </div>
         </div>
 
-        {!hasData ? (
-          <p className="py-12 text-center text-sm text-muted-foreground">Connecting to the live order book…</p>
-        ) : (
-          <div className="grid grid-cols-2 gap-4">
-            <BookColumn side="bid" />
-            <BookColumn side="ask" />
-          </div>
-        )}
+        {/* Always rendered, not gated on data having arrived — each
+           OrderBookRow shows its own skeleton until its level exists, so
+           the book is 20 rows tall (real or skeleton) from the very first
+           paint instead of jumping from a one-line placeholder to a full
+           grid once the first snapshot lands. */}
+        <div className="grid grid-cols-2 gap-4">
+          <BookColumn side="bid" />
+          <BookColumn side="ask" />
+        </div>
       </div>
     </div>
   );
@@ -121,10 +120,10 @@ export function OrderBookZustandView() {
   // the chart's near-zero-intrinsic-size canvas).
   //
   // A callback ref rather than useRef+useEffect: OrderBookLive remounts on
-  // symbol change (`key={symbol.symbol}`), which swaps in a brand new DOM
-  // node. A one-time effect would still be observing the old, by-then-
-  // detached node; a callback ref re-fires (dis)connecting the observer
-  // every time the underlying node actually changes.
+  // symbol change (its key includes symbol.symbol), which swaps in a
+  // brand new DOM node. A one-time effect would still be observing the
+  // old, by-then-detached node; a callback ref re-fires (dis)connecting
+  // the observer every time the underlying node actually changes.
   const orderBookObserverRef = useRef<ResizeObserver | null>(null);
   const [orderBookHeight, setOrderBookHeight] = useState<number | undefined>(undefined);
   const orderBookRef = useCallback((el: HTMLDivElement | null) => {
@@ -147,13 +146,7 @@ export function OrderBookZustandView() {
     <main className="container flex flex-col gap-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          {/* Overlapping base+quote logos, front icon separated from the
-             one behind it by a background-colored ring — the standard
-             "pair" avatar-stack treatment. */}
-          <div className="flex items-center">
-            <TokenIcon token={symbol.base} size={32} />
-            <TokenIcon token={symbol.quote} size={32} className="-ml-3 ring-2 ring-background" />
-          </div>
+          <TokenPair base={symbol.base} quote={symbol.quote} size={32} />
           <div>
             <h1 className="text-xl font-semibold tracking-tight">{symbol.label}</h1>
             <LivePriceTicker />
@@ -170,7 +163,7 @@ export function OrderBookZustandView() {
          (which would let it grow the row instead of being clipped — see
          TradeTape's doc comment) its scroll cap is the order book's height,
          measured via ResizeObserver above and passed down as maxHeightPx. */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[2fr_1fr_1fr]">
         <div className="flex min-w-0 flex-col">
           <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-medium text-muted-foreground">{symbol.label}</h2>
@@ -186,13 +179,9 @@ export function OrderBookZustandView() {
             <OhlcChart key={`${symbol.symbol}-${interval}`} symbol={symbol.symbol} interval={interval} chartType={chartType} />
           </div>
         </div>
-        <OrderBookLive key={symbol.symbol} symbol={symbol} contentRef={orderBookRef} />
-        <TradeTapeLive key={symbol.symbol} symbol={symbol} maxHeightPx={orderBookHeight} />
+        <OrderBookLive key={`orderbook-${symbol.symbol}`} symbol={symbol} contentRef={orderBookRef} />
+        <TradeTapeLive key={`tradetape-${symbol.symbol}`} symbol={symbol} maxHeightPx={orderBookHeight} />
       </div>
-
-      {AVAILABLE_SYMBOLS.length === 1 ? (
-        <p className="text-xs text-muted-foreground">More pairs coming soon — search currently covers {symbol.label}.</p>
-      ) : null}
     </main>
   );
 }
