@@ -85,7 +85,7 @@ describe("OrderBookRow", () => {
     // change, plus PriceLevelRow's separate flash-on-update effect commit).
     expect(counts[0]).toBe(baseline[0]);
     expect(counts[2]).toBe(baseline[2]);
-    expect(counts[1]).toBeGreaterThan(baseline[1]);
+    expect(counts[1]).toBeGreaterThan(baseline[1] ?? 0);
   });
 
   it("re-renders a row when the price at its index changes (a reorder), not just on a size change", () => {
@@ -117,6 +117,6 @@ describe("OrderBookRow", () => {
       );
     });
 
-    expect(counts[0]).toBeGreaterThan(baseline[0]);
+    expect(counts[0]).toBeGreaterThan(baseline[0] ?? 0);
   });
 });
