@@ -34,3 +34,19 @@ immediately and would keep catching on every future change.
 - This applies to every new component/page, not just ones that feel
   visually risky — the whole point is not needing to judge that in
   advance.
+
+## No em dashes in user-facing text
+
+Don't use the em dash (—) in any string a user actually sees — page copy,
+headings, button/link labels, tooltips, error messages, placeholder text.
+Use a period, comma, colon, parenthetical, or a plain hyphen instead,
+whichever actually fits the sentence.
+
+**Why:** flagged directly as a readability/style preference for this
+product's UI copy.
+
+**How to apply:** this is about rendered text, not source code — doc
+comments and code-comment prose elsewhere in this repo already use em
+dashes heavily and are unaffected; don't go rewrite those. Scope any
+cleanup pass to `.tsx`/`.ts` string literals and JSX text content that
+actually reaches the screen.

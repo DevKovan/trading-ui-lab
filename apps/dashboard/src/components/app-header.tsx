@@ -22,7 +22,11 @@ export function AppHeader() {
       <div className="container flex h-16 items-center justify-between">
         <Link href="/" className="flex items-baseline gap-2">
           <span className="text-lg font-semibold tracking-tight">Trading UI Lab</span>
-          {routeLabel ? <span className="text-sm text-muted-foreground">— {routeLabel}</span> : null}
+          {routeLabel ? (
+            <span className="text-sm text-muted-foreground">
+              <span aria-hidden>/</span> {routeLabel}
+            </span>
+          ) : null}
         </Link>
         <SettingsMenu />
       </div>
