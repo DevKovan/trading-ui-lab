@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("order book connects to the live Binance feed and renders real levels", async ({ page }) => {
-  await page.goto("/orderbook/zustand");
+  await page.goto("/orderbook/zustand/live");
 
   // Real network round-trip (REST snapshot + WS handshake) — generous
   // timeout rather than mocking the feed, since proving the actual live
@@ -17,7 +17,7 @@ test("order book connects to the live Binance feed and renders real levels", asy
 });
 
 test("the live price arriving does not shift the header layout", async ({ page }) => {
-  await page.goto("/orderbook/zustand");
+  await page.goto("/orderbook/zustand/live");
 
   const header = page.locator("h1").locator("xpath=..");
   await expect(header).toBeVisible();
@@ -44,7 +44,7 @@ test("the live price arriving does not shift the header layout", async ({ page }
 });
 
 test("trade tape connects to the live Binance trade stream and renders real trades", async ({ page }) => {
-  await page.goto("/orderbook/zustand");
+  await page.goto("/orderbook/zustand/live");
 
   const tradeTape = page.getByRole("table", { name: "Recent trades" });
   // Real network round-trip, same rationale as the order book test above —
@@ -54,7 +54,7 @@ test("trade tape connects to the live Binance trade stream and renders real trad
 
 test("recent trades scrolls internally instead of stretching the page", async ({ page }) => {
   test.setTimeout(45_000);
-  await page.goto("/orderbook/zustand");
+  await page.goto("/orderbook/zustand/live");
 
   const tradeTape = page.getByRole("table", { name: "Recent trades" });
   await expect(tradeTape.getByRole("row").first()).toBeVisible({ timeout: 15_000 });
@@ -100,7 +100,7 @@ test("recent trades scrolls internally instead of stretching the page", async ({
 });
 
 test("hovering the recent trades scrollbar does not shift row content", async ({ page }) => {
-  await page.goto("/orderbook/zustand");
+  await page.goto("/orderbook/zustand/live");
 
   const tradeTape = page.getByRole("table", { name: "Recent trades" });
   await expect(tradeTape.getByRole("row").first()).toBeVisible({ timeout: 15_000 });
@@ -131,7 +131,7 @@ test("order book and trade tape never overlap or overflow across the responsive 
 
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/orderbook/zustand");
+    await page.goto("/orderbook/zustand/live");
     await expect(page.locator('section[aria-label="Bids"] [role="row"]').first()).toBeVisible({ timeout: 15_000 });
 
     const metrics = await page.evaluate(() => {

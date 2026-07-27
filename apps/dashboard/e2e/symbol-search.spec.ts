@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 test("search input has a plain 'Search' placeholder, not the current symbol", async ({ page }) => {
-  await page.goto("/orderbook/zustand");
+  await page.goto("/orderbook/zustand/live");
   await expect(page.getByRole("combobox", { name: "Search trading pairs" })).toHaveAttribute("placeholder", "Search");
 });
 
 test("Ctrl/Cmd+K focuses and opens the search from anywhere on the page", async ({ page }) => {
-  await page.goto("/orderbook/zustand");
+  await page.goto("/orderbook/zustand/live");
   const input = page.getByRole("combobox", { name: "Search trading pairs" });
 
   await page.locator("body").click();
@@ -18,7 +18,7 @@ test("Ctrl/Cmd+K focuses and opens the search from anywhere on the page", async 
 });
 
 test("Escape closes the results and blurs the input", async ({ page }) => {
-  await page.goto("/orderbook/zustand");
+  await page.goto("/orderbook/zustand/live");
   const input = page.getByRole("combobox", { name: "Search trading pairs" });
 
   await input.click();
@@ -38,7 +38,7 @@ test("the Cmd+K hint sizes the ⌘ symbol and K letter separately, not as one ba
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "platform", { value: "MacIntel" });
   });
-  await page.goto("/orderbook/zustand");
+  await page.goto("/orderbook/zustand/live");
   const kbd = page.locator("kbd");
   await expect(kbd).toHaveText("⌘K");
 
@@ -54,7 +54,7 @@ test("the Cmd+K hint sizes the ⌘ symbol and K letter separately, not as one ba
 });
 
 test("each result shows both the base and quote token icons", async ({ page }) => {
-  await page.goto("/orderbook/zustand");
+  await page.goto("/orderbook/zustand/live");
   await page.getByRole("combobox", { name: "Search trading pairs" }).click();
 
   const firstResult = page.getByRole("option").first();
@@ -67,7 +67,7 @@ test("each result shows both the base and quote token icons", async ({ page }) =
 test("selecting a different pair swaps in exactly one order book and one trade tape, not duplicates", async ({
   page,
 }) => {
-  await page.goto("/orderbook/zustand");
+  await page.goto("/orderbook/zustand/live");
   await expect(page.getByText("LIVE").first()).toBeVisible({ timeout: 15_000 });
 
   await page.getByRole("combobox", { name: "Search trading pairs" }).click();
