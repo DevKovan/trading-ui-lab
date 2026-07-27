@@ -10,7 +10,7 @@ test("switching symbols repeatedly never leaves the chart panel taller than the 
   const client = await page.context().newCDPSession(page);
   await client.send("Emulation.setCPUThrottlingRate", { rate: 4 });
 
-  await page.goto("/orderbook/jotai");
+  await page.goto("/orderbook/jotai/live");
   await expect(page.getByText("LIVE").first()).toBeVisible({ timeout: 15_000 });
 
   // A past bug: TradeTape remounts fresh on every symbol switch and used
