@@ -74,6 +74,20 @@ The underlying diff stream can technically carry a far deeper book than
 top 20 — the same bounded-window idea as the trade tape's `slice(-100)`,
 not a claim that the book itself is small.
 
+The trade tape's case is slightly different, worth calling out separately:
+its ~100 rows *don't* all fit in the viewport — `TradeTape` scrolls a
+capped-height panel internally, unlike the order book's 20 rows which
+never scroll at all. Virtualization is still skipped there because the
+row cost is what actually matters, not whether it scrolls: each row is a
+handful of `<span>`s with no images or measured content, `TradeRow` is
+memoized on primitive props, and every trade is keyed by its own stable
+`id` so a new arrival only ever costs one mount (+ one row falling off
+the tail) rather than a re-render of the other 99. At that per-row cost,
+100 mounted-but-off-screen rows is cheap enough that virtualization's own
+overhead (scroll math, measured heights) wouldn't pay for itself — the
+same conclusion as the order book, reached from row cost rather than row
+count.
+
 ## Real bug caught along the way
 
 Zustand v5 removed the equality-fn argument from the plain `create()` —

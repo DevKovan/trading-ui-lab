@@ -19,4 +19,11 @@ export type { Candle, KlineUpdate, FetchKlinesOptions } from "./binanceKlineFeed
 export { CHART_INTERVALS, DEFAULT_INTERVAL, intervalToSeconds } from "./klineIntervals";
 export type { KlineIntervalInfo } from "./klineIntervals";
 export { toHeikinAshi } from "./heikinAshi";
+export { useTradeTapeStore } from "./tradeTapeStore";
+export type { TradeTapeState } from "./tradeTapeStore";
+export { useTradeTapeFeed } from "./useTradeTapeFeed";
+export { createBinanceTradeConfig } from "./binanceTradeFeed";
+export { TradeTape } from "./TradeTape";
+export type { TradeTapeProps } from "./TradeTape";
+export { LivePriceTicker } from "./LivePriceTicker";
 
