@@ -188,16 +188,18 @@ export function OhlcChart({ symbol, interval = "1m", chartType = "candles" }: Oh
   return (
     <div className="relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
-      {/* Overlaid in the bottom-right corner — the exact spot the disabled
-         attributionLogo would occupy — instead of its own flex row, so the
-         chart canvas gets the panel's full height rather than sharing it
-         with a second line. Still a visible, clickable link to
-         tradingview.com, which is what the license requires. */}
+      {/* Overlaid over the plot area, not the flex flow — lets the chart
+         canvas claim the panel's full height instead of sharing it with a
+         second line. Top-left is clear of lightweight-charts' own chrome
+         (time axis along the bottom, price scale along the right), so no
+         offset math is needed to dodge tick labels there. Still a
+         visible, clickable link to tradingview.com, which is what the
+         license requires. */}
       <a
         href="https://www.tradingview.com/"
         target="_blank"
         rel="noreferrer"
-        className="absolute bottom-1 right-2 rounded bg-background/60 px-1 text-[9px] text-muted-foreground/50 hover:text-muted-foreground hover:underline"
+        className="absolute left-2 top-2 z-10 rounded bg-background/60 px-1 text-[8px] text-muted-foreground/50 hover:text-muted-foreground hover:underline"
       >
         Charts by TradingView
       </a>
