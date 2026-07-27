@@ -1,7 +1,12 @@
 import type { DepthDiff, DepthSnapshot, PriceLevel, SocketManagerConfig } from "@trading-ui-lab/ws-resilient-socket";
 
-const BINANCE_REST_BASE = "https://api.binance.com/api/v3/depth";
-const BINANCE_WS_BASE = "wss://stream.binance.com:9443/ws";
+// data-api.binance.vision / data-stream.binance.vision mirror the same
+// public market-data endpoints as api.binance.com / stream.binance.com but
+// aren't subject to Binance's regulatory geoblock (api.binance.com returns
+// HTTP 451 to US-hosted traffic, which is exactly what GitHub-hosted CI
+// runners are — this was silently failing every "live feed" e2e test in CI).
+const BINANCE_REST_BASE = "https://data-api.binance.vision/api/v3/depth";
+const BINANCE_WS_BASE = "wss://data-stream.binance.vision/ws";
 
 type BinanceLevelTuple = [string, string];
 

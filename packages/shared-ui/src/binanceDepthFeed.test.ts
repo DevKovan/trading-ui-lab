@@ -43,7 +43,7 @@ describe("createBinanceDepthConfig", () => {
 
   it("builds a lowercase symbol WS URL on the depth@100ms stream", () => {
     const config = createBinanceDepthConfig("BTCUSDT");
-    expect(config.wsUrl).toBe("wss://stream.binance.com:9443/ws/btcusdt@depth@100ms");
+    expect(config.wsUrl).toBe("wss://data-stream.binance.vision/ws/btcusdt@depth@100ms");
   });
 
   it("fetches the REST snapshot for the uppercased symbol and parses it", async () => {
@@ -62,7 +62,7 @@ describe("createBinanceDepthConfig", () => {
     const config = createBinanceDepthConfig("ethusdt");
     const snapshot = await config.fetchSnapshot();
 
-    expect(fetchMock).toHaveBeenCalledWith("https://api.binance.com/api/v3/depth?symbol=ETHUSDT&limit=1000");
+    expect(fetchMock).toHaveBeenCalledWith("https://data-api.binance.vision/api/v3/depth?symbol=ETHUSDT&limit=1000");
     expect(snapshot).toEqual({
       lastUpdateId: 1,
       bids: [{ price: 100, size: 1 }],

@@ -12,9 +12,11 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  // Binance's public REST snapshot + WS depth stream — the only
-  // third-party network access this app makes.
-  "connect-src 'self' https://api.binance.com wss://stream.binance.com:9443",
+  // Binance's public REST snapshot + WS depth/trade/kline streams — the
+  // only third-party network access this app makes. data-api/data-stream
+  // .binance.vision is the unrestricted market-data mirror (see
+  // binanceDepthFeed.ts), not api.binance.com/stream.binance.com directly.
+  "connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'none'",

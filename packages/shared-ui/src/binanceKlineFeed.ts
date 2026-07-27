@@ -7,8 +7,10 @@ export interface Candle {
   close: number;
 }
 
-const BINANCE_REST_BASE = "https://api.binance.com/api/v3/klines";
-const BINANCE_WS_BASE = "wss://stream.binance.com:9443/ws";
+// See binanceDepthFeed.ts for why this uses the .vision mirror rather than
+// api.binance.com/stream.binance.com directly (US-hosted CI geoblock).
+const BINANCE_REST_BASE = "https://data-api.binance.vision/api/v3/klines";
+const BINANCE_WS_BASE = "wss://data-stream.binance.vision/ws";
 
 type BinanceRestKline = [number, string, string, string, string, string, ...unknown[]];
 

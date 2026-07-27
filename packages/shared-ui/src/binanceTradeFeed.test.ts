@@ -30,7 +30,7 @@ describe("parseBinanceTradeMessage", () => {
 describe("createBinanceTradeConfig", () => {
   it("builds a lowercase symbol WS URL on the trade stream", () => {
     const config = createBinanceTradeConfig("BTCUSDT");
-    expect(config.wsUrl).toBe("wss://stream.binance.com:9443/ws/btcusdt@trade");
+    expect(config.wsUrl).toBe("wss://data-stream.binance.vision/ws/btcusdt@trade");
   });
 
   it("bounds the buffered trades to 100", () => {
