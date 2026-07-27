@@ -1,14 +1,35 @@
-import { ArchitectureDiagram } from "@/components/diagrams/architecture-diagram";
+import { Box, Database, Radio, Rows3, ShieldCheck, Timer } from "lucide-react";
+import { ArchitectureDiagram, type ArchitectureStage } from "@/components/diagrams/architecture-diagram";
 import { DataFlowDiagram } from "@/components/diagrams/data-flow-diagram";
 import { ExplainerCard, ExplainerLayout, ExplainerSection } from "@/components/explainer-layout";
 
-const STAGES = [
-  { label: "Binance WS", detail: "depth diff stream, up to 50+ msgs/sec" },
-  { label: "ws-resilient-socket", detail: "SocketManager: connection state machine, resync, book merge" },
-  { label: "useOrderBookFeed", detail: "frameBatcher: buffers latest snapshot, flushes once per rAF" },
-  { label: "useOrderBookStore (Zustand)", detail: "reconcileLevels: preserves identity for unchanged levels" },
-  { label: "OrderBookRow", detail: "useStore(s => s.bids[i], levelEqual) per index" },
-  { label: "PriceLevelRow (shared-ui)", detail: "React.memo, primitive props only" },
+const STAGES: ArchitectureStage[] = [
+  { label: "Binance WS", detail: "depth diff stream, up to 50+ msgs/sec", icon: Radio, accent: "network" },
+  {
+    label: "ws-resilient-socket",
+    detail: "SocketManager: connection state machine, resync, book merge",
+    icon: ShieldCheck,
+    accent: "resilience",
+  },
+  {
+    label: "useOrderBookFeed",
+    detail: "frameBatcher: buffers latest snapshot, flushes once per rAF",
+    icon: Timer,
+    accent: "batch",
+  },
+  {
+    label: "useOrderBookStore (Zustand)",
+    detail: "reconcileLevels: preserves identity for unchanged levels",
+    icon: Database,
+    accent: "store",
+  },
+  {
+    label: "OrderBookRow",
+    detail: "useStore(s => s.bids[i], levelEqual) per index",
+    icon: Rows3,
+    accent: "render",
+  },
+  { label: "PriceLevelRow (shared-ui)", detail: "React.memo, primitive props only", icon: Box, accent: "render" },
 ];
 
 export default function OrderBookZustandExplainerPage() {
@@ -62,26 +83,31 @@ export default function OrderBookZustandExplainerPage() {
 
       <ExplainerSection title="Architecture">
         <ExplainerCard>
-          <ArchitectureDiagram stages={STAGES} />
+          <ArchitectureDiagram stages={STAGES} keyframeId="zustand-arch" />
         </ExplainerCard>
       </ExplainerSection>
 
       <ExplainerSection title="Fine-grained reactivity, visualized">
         <p>
-          One simulated message travels from the socket to the store, then to the single row it updates. The other
-          rows never receive a dot and never animate, that&apos;s the point: a size change at one price level doesn&apos;t
-          touch any other row&apos;s selector result.
+          Two independent messages land at different moments, each updating exactly one row. The other three rows
+          never receive a dot and never animate, that&apos;s the point: a size change at one price level doesn&apos;t touch
+          any other row&apos;s selector result, no matter how many updates are landing on the book at once.
         </p>
         <ExplainerCard>
           <DataFlowDiagram
             keyframeId="zustand-flow"
             storeLabel="Zustand store"
             storeDetail="reconcileLevels"
-            targetIndex={1}
+            targets={[
+              { index: 1, delay: 0 },
+              { index: 3, delay: 0.5 },
+            ]}
             rows={[
               { label: "Row 0", caption: "selector unchanged" },
               { label: "Row 1", caption: "level updated" },
               { label: "Row 2", caption: "selector unchanged" },
+              { label: "Row 3", caption: "level updated" },
+              { label: "Row 4", caption: "selector unchanged" },
             ]}
           />
         </ExplainerCard>

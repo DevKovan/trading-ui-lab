@@ -1,15 +1,41 @@
-import { ArchitectureDiagram } from "@/components/diagrams/architecture-diagram";
+import { Box, Database, Layers, Radio, Rows3, ShieldCheck, Timer } from "lucide-react";
+import { ArchitectureDiagram, type ArchitectureStage } from "@/components/diagrams/architecture-diagram";
 import { DataFlowDiagram } from "@/components/diagrams/data-flow-diagram";
 import { ExplainerCard, ExplainerLayout, ExplainerSection } from "@/components/explainer-layout";
 
-const STAGES = [
-  { label: "Binance WS", detail: "depth diff stream, up to 50+ msgs/sec" },
-  { label: "ws-resilient-socket", detail: "SocketManager: connection state machine, resync, book merge" },
-  { label: "useOrderBookFeed", detail: "frameBatcher: buffers latest snapshot, flushes once per rAF" },
-  { label: "applyBookAtom", detail: "writes only the price atoms whose size actually changed" },
-  { label: "bidLevelAtomFamily / askLevelAtomFamily", detail: "one atom per price level, per side" },
-  { label: "OrderBookRow", detail: "reads bookOrderAtom (index -> price) plus that price's level atom" },
-  { label: "PriceLevelRow (shared-ui)", detail: "React.memo, primitive props only" },
+const STAGES: ArchitectureStage[] = [
+  { label: "Binance WS", detail: "depth diff stream, up to 50+ msgs/sec", icon: Radio, accent: "network" },
+  {
+    label: "ws-resilient-socket",
+    detail: "SocketManager: connection state machine, resync, book merge",
+    icon: ShieldCheck,
+    accent: "resilience",
+  },
+  {
+    label: "useOrderBookFeed",
+    detail: "frameBatcher: buffers latest snapshot, flushes once per rAF",
+    icon: Timer,
+    accent: "batch",
+  },
+  {
+    label: "applyBookAtom",
+    detail: "writes only the price atoms whose size actually changed",
+    icon: Database,
+    accent: "store",
+  },
+  {
+    label: "bidLevelAtomFamily / askLevelAtomFamily",
+    detail: "one atom per price level, per side",
+    icon: Layers,
+    accent: "store",
+  },
+  {
+    label: "OrderBookRow",
+    detail: "reads bookOrderAtom (index -> price) plus that price's level atom",
+    icon: Rows3,
+    accent: "render",
+  },
+  { label: "PriceLevelRow (shared-ui)", detail: "React.memo, primitive props only", icon: Box, accent: "render" },
 ];
 
 export default function OrderBookJotaiExplainerPage() {
@@ -65,26 +91,31 @@ export default function OrderBookJotaiExplainerPage() {
 
       <ExplainerSection title="Architecture">
         <ExplainerCard>
-          <ArchitectureDiagram stages={STAGES} />
+          <ArchitectureDiagram stages={STAGES} keyframeId="jotai-arch" />
         </ExplainerCard>
       </ExplainerSection>
 
       <ExplainerSection title="Fine-grained reactivity, visualized">
         <p>
-          One simulated message travels from the socket to the store, then to the single price atom it writes. The
-          other rows&apos; atoms are never touched, that&apos;s the mechanism: a size change at one price only ever
-          writes that price&apos;s own atom.
+          Two independent messages write to two different price atoms at different moments. Every other price&apos;s
+          atom is never touched, that&apos;s the mechanism: a size change at one price only ever writes that
+          price&apos;s own atom, however many updates are landing on the book at once.
         </p>
         <ExplainerCard>
           <DataFlowDiagram
             keyframeId="jotai-flow"
             storeLabel="applyBookAtom"
             storeDetail="atomFamily write"
-            targetIndex={2}
+            targets={[
+              { index: 2, delay: 0 },
+              { index: 4, delay: 0.5 },
+            ]}
             rows={[
+              { label: "$50,015", caption: "atom untouched" },
               { label: "$50,010", caption: "atom untouched" },
-              { label: "$50,005", caption: "atom untouched" },
-              { label: "$50,000", caption: "atom written" },
+              { label: "$50,005", caption: "atom written" },
+              { label: "$50,000", caption: "atom untouched" },
+              { label: "$49,995", caption: "atom written" },
             ]}
           />
         </ExplainerCard>
