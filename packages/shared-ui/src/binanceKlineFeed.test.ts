@@ -47,7 +47,7 @@ describe("parseBinanceKlineMessage", () => {
 
 describe("getKlineWsUrl", () => {
   it("builds a lowercase symbol URL on the requested interval", () => {
-    expect(getKlineWsUrl("BTCUSDT", "1m")).toBe("wss://stream.binance.com:9443/ws/btcusdt@kline_1m");
+    expect(getKlineWsUrl("BTCUSDT", "1m")).toBe("wss://data-stream.binance.vision/ws/btcusdt@kline_1m");
   });
 });
 
@@ -65,7 +65,7 @@ describe("fetchKlines", () => {
 
     const candles = await fetchKlines("btcusdt", "1m", { limit: 50 });
 
-    expect(fetchMock).toHaveBeenCalledWith("https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=50");
+    expect(fetchMock).toHaveBeenCalledWith("https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=50");
     expect(candles).toEqual([{ time: 1700000000, open: 1, high: 2, low: 0.5, close: 1.5 }]);
   });
 
@@ -76,7 +76,7 @@ describe("fetchKlines", () => {
     await fetchKlines("BTCUSDT", "1m", { limit: 100, endTime: 1700000000 });
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=100&endTime=1699999999999",
+      "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=100&endTime=1699999999999",
     );
   });
 

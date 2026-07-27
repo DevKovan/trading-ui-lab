@@ -1,6 +1,8 @@
 import type { StreamManagerConfig, Trade } from "@trading-ui-lab/ws-resilient-socket";
 
-const BINANCE_WS_BASE = "wss://stream.binance.com:9443/ws";
+// See binanceDepthFeed.ts for why this uses the .vision mirror rather than
+// stream.binance.com directly (US-hosted CI geoblock).
+const BINANCE_WS_BASE = "wss://data-stream.binance.vision/ws";
 
 /** Shape of a `<symbol>@trade` message per Binance's spot WS API. */
 interface BinanceTradeMessage {

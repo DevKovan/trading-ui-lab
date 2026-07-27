@@ -18,7 +18,12 @@ module.exports = {
       startServerCommand: "pnpm start",
       startServerReadyPattern: "Ready in",
       startServerReadyTimeout: 30000,
-      numberOfRuns: 1,
+      // 3 runs, median-scored (LHCI's default aggregation) — a single run
+      // is a single sample of a shared CI runner's noise (CPU contention,
+      // cold cache), and performance in particular swings hard on that; one
+      // bad sample was enough to fail the whole job on a build that hadn't
+      // actually regressed.
+      numberOfRuns: 3,
     },
     assert: {
       assertions: {
