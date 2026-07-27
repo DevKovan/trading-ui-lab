@@ -29,6 +29,24 @@ const SKELETON_ROW_COUNT = 20;
 const skeletonRowKeys = Array.from({ length: SKELETON_ROW_COUNT }, (_, i) => i);
 
 /**
+ * The header/column-label markup measured into overheadHeight below never
+ * varies with trade data or symbol — same nodes, same text, every mount,
+ * for a given font size. Caching the last real measurement here (instead
+ * of starting every fresh mount back at 0) closes a real layout-shift bug:
+ * on a symbol switch this component remounts fresh, and starting from 0
+ * meant this panel's scroll cap was briefly the *whole* maxHeightPx budget
+ * (nothing subtracted yet) until the layout effect below corrected it —
+ * enough to transiently exceed the order book's height and inflate the
+ * shared grid row. A sibling with its own imperative height (the OHLC
+ * chart, via lightweight-charts' pixel-based sizing) could catch that
+ * inflated row height in its own mount-time measurement and pin it
+ * permanently, since nothing later shrinks a grid row back down once the
+ * chart itself becomes its tallest content. Seeding every mount after the
+ * first with the last known-good value removes that window entirely.
+ */
+let cachedOverheadHeight = 0;
+
+/**
  * The trade stream is unbounded, but only the last ~100 trades are ever
  * shown (useTradeTapeFeed/createStreamManager already bound the array) —
  * still too many to render as one ever-growing column, so this scrolls
@@ -62,11 +80,13 @@ export function TradeTape({ config, maxHeightPx = DEFAULT_MAX_HEIGHT_PX }: Trade
   const trades = useTradeTapeStore((s) => s.trades);
 
   const overheadRef = useRef<HTMLDivElement>(null);
-  const [overheadHeight, setOverheadHeight] = useState(0);
+  const [overheadHeight, setOverheadHeight] = useState(() => cachedOverheadHeight);
 
   useLayoutEffect(() => {
     if (overheadRef.current) {
-      setOverheadHeight(overheadRef.current.getBoundingClientRect().height);
+      const height = overheadRef.current.getBoundingClientRect().height;
+      cachedOverheadHeight = height;
+      setOverheadHeight(height);
     }
   }, []);
 
