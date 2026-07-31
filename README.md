@@ -8,7 +8,7 @@ A rendering-performance lab built around one question: when a WebSocket feed pus
 
 ## The finding
 
-Across four variants — two state libraries, two rendering strategies — frame rate never dropped, even at 5,000 messages/sec into a 20-row order book. What varied was how each variant decided which row gets to re-render when one price level changes. That decision mattered far more than whether the store was Zustand or Jotai. Full numbers and method: [`/benchmark`](https://trading-ui-lab-dashboard.vercel.app/benchmark).
+Across four variants — two state libraries, two rendering strategies — frame rate never dropped, even at 5,000 messages/sec into a 20-row order book. What varied was how each variant decided which row gets to re-render when one price level changes. That decision mattered far more than whether the store was Zustand or Jotai. A separate study on the multi-symbol dashboard variants found the same underlying principle applies to network cost too: subscribing only to visible symbols cut at-rest bandwidth 15 to 20x versus subscribing to everything. Full numbers and method for both studies: [`/benchmark`](https://trading-ui-lab-dashboard.vercel.app/benchmark).
 
 ## Variants — read in this order
 
@@ -36,7 +36,7 @@ Each one builds on a constraint the last one exposed: bounded list → unbounded
 
 ## Methodology and current limitations
 
-Benchmarks run via Playwright (Chromium), 30-second soaks per (variant, load) cell after a 5-second warmup, sampling FPS and row-renders/sec every 3 seconds. The order-book comparison now has both a dev-mode single pass and a production-build pass (`next build && next start`) averaged over 3 runs per cell, kept side by side rather than one replacing the other; the multi-symbol network-cost comparison was moved to a production build too. Full method and both sets of numbers: [`BENCHMARK.md`](./BENCHMARK.md).
+Benchmarks run via Playwright (Chromium), 30-second soaks per (variant, load) cell after a 5-second warmup, sampling FPS and row-renders/sec every 3 seconds. The deployed site splits the two studies into their own pages, [`/benchmark/order-book`](https://trading-ui-lab-dashboard.vercel.app/benchmark/order-book) and [`/benchmark/multi-symbol`](https://trading-ui-lab-dashboard.vercel.app/benchmark/multi-symbol), each leading with its production-build pass (`next build && next start`, averaged over 3 runs per cell) and keeping the earlier dev-mode pass in a collapsed disclosure rather than deleting it. Full method and both sets of numbers: [`BENCHMARK.md`](./BENCHMARK.md).
 
 ## Stack
 
