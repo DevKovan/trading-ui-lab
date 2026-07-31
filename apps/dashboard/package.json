@@ -13,7 +13,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:e2e": "playwright test",
-    "benchmark:production": "tsx scripts/benchmark-production.ts"
+    "benchmark:production": "tsx scripts/benchmark-production.ts",
+    "record:videos": "tsx scripts/record-videos.ts"
   },
   "dependencies": {
     "@radix-ui/react-popover": "^1.1.23",

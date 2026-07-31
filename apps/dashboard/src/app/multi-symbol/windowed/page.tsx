@@ -54,6 +54,7 @@ export default function MultiSymbolWindowedExplainerPage() {
       title="Multi-Symbol Dashboard"
       technique="Windowed subscriptions + Zustand"
       liveHref="/multi-symbol/windowed/live"
+      videoSrc="/media/multi-symbol-windowed.webm"
     >
       <ExplainerSection title="What this demonstrates">
         <p>

@@ -20,6 +20,16 @@ export default function HomePage() {
   return (
     <main className="container flex flex-col gap-6 py-12">
       <h1 className="text-2xl font-semibold tracking-tight">Variants</h1>
+      <video
+        aria-hidden="true"
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="w-full rounded-lg border border-border"
+      >
+        <source src="/media/orderbook-zustand.webm" type="video/webm" />
+      </video>
       <nav className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {routes.map((route) => (
           <Link
