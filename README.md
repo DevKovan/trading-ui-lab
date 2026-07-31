@@ -36,7 +36,7 @@ Each one builds on a constraint the last one exposed: bounded list → unbounded
 
 ## Methodology and current limitations
 
-Benchmarks run via Playwright (Chromium), 30-second soaks per (variant, load) cell after a 5-second warmup, sampling FPS and row-renders/sec every 3 seconds. **Currently dev-mode, single-pass** — valid for comparing variants against each other, not yet a production performance claim. Full method: [`BENCHMARK.md`](./BENCHMARK.md).
+Benchmarks run via Playwright (Chromium), 30-second soaks per (variant, load) cell after a 5-second warmup, sampling FPS and row-renders/sec every 3 seconds. The order-book comparison now has both a dev-mode single pass and a production-build pass (`next build && next start`) averaged over 3 runs per cell, kept side by side rather than one replacing the other; the multi-symbol network-cost comparison was moved to a production build too. Full method and both sets of numbers: [`BENCHMARK.md`](./BENCHMARK.md).
 
 ## Stack
 
@@ -53,7 +53,7 @@ pnpm dev
 
 ## Roadmap
 
-- [ ] Re-run benchmark in production build, averaged over multiple runs
+- [x] Re-run benchmark in production build, averaged over multiple runs
 - [ ] Add a third contender: raw `useSyncExternalStore` with manual selector memoization, no library
 - [ ] Extend soak duration to the originally planned 5-minute window
 

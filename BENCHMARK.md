@@ -32,6 +32,57 @@ Run 2026-07-27, single pass (not yet averaged across repeated runs):
 
 Re-running: start the load generator (`pnpm --filter @trading-ui-lab/load-generator start -- --rate 500`), run the dashboard in dev mode (`pnpm --filter @trading-ui-lab/dashboard dev`), open `/orderbook/zustand?bench=1` or `/orderbook/jotai?bench=1`, and read the HUD directly — or drive it with a Playwright script for repeatable, unattended sampling (the method used above).
 
+### Production build, averaged over 3 runs
+
+The single-pass dev-mode numbers above are useful for an A/B comparison
+between variants, but "measured under `next dev`" was always the
+biggest caveat on this benchmark. `apps/dashboard/scripts/
+benchmark-production.ts` (a standalone script, not part of the e2e
+suite — run via `pnpm --filter @trading-ui-lab/dashboard run
+benchmark:production`) closes that gap: it runs `next build && next
+start` and drives the same `?bench=1` + load-generator + PerfOverlay
+method against that production server instead, repeating every
+(variant, rate) cell 3 times and reporting the mean plus the min/max
+spread across those runs.
+
+Getting the PerfOverlay to render in a production build at all needed
+one deliberate change: it and `recordRender()` (`packages/shared-ui/
+src/renderStats.ts`) used to be unconditionally dead code outside
+`NODE_ENV !== "production"`. Both now check a new
+`isPerfTrackingEnabled()` helper, true in dev **or** when
+`NEXT_PUBLIC_BENCH_MODE=1` was set at build time — a flag that
+defaults off and is never set for the real deployed site, so the
+public production build is unaffected. The same flag also gates
+`next.config.mjs`'s CSP `connect-src` localhost allowance (needed for
+the page to reach the load generator at all under a production CSP);
+without it, a `benchMode` production build's CSP is identical to the
+real deploy's.
+
+Run 2026-07-31, Playwright's bundled headless Chromium (not `channel:
+"chrome"` like the original dev-mode capture — see the caveat below),
+3 runs per cell:
+
+| Variant | Load (msg/sec) | Avg FPS (min-max) | Row renders/sec (min-max) | JS heap after soak (min-max) |
+|---|---|---|---|---|
+| Zustand | 100 | 120.0 (120.0-120.0) | 294.8 (289.2-300.9) | 10.9 MB (9.5-13.6) |
+| Zustand | 500 | 120.0 (120.0-120.0) | 1049.8 (1048.8-1051.0) | 10.1 MB (9.5-11.3) |
+| Zustand | 2000 | 120.0 (119.9-120.0) | 1872.9 (1856.9-1889.7) | 10.5 MB (9.5-11.3) |
+| Zustand | 5000 | 120.0 (120.0-120.0) | 2089.0 (2062.6-2104.5) | 19.4 MB (10.7-28.0) |
+| Jotai | 100 | 120.0 (120.0-120.0) | 284.5 (280.4-288.3) | 9.5 MB (9.5-9.5) |
+| Jotai | 500 | 120.0 (120.0-120.0) | 1049.5 (1038.8-1058.6) | 10.6 MB (9.5-12.8) |
+| Jotai | 2000 | 120.0 (120.0-120.0) | 1846.5 (1838.9-1856.3) | 12.4 MB (10.7-14.5) |
+| Jotai | 5000 | 120.0 (120.0-120.0) | 2145.1 (2119.8-2171.7) | 14.7 MB (12.1-18.4) |
+
+**How this compares to the dev-mode pass above:**
+
+- **FPS is unchanged**: still a flat 120 across every rate and variant, same conclusion as the dev-mode pass — this was never a dev-vs-production question.
+- **Row renders/sec is roughly half the dev-mode number at every rate** (e.g. Zustand at 5000 msg/sec: 4410 dev vs 2089 production), while the sub-linear-with-load shape is preserved (100→500→2000→5000 still doesn't scale render count 1:1 with message count). This tracks React 18 StrictMode's dev-only behavior of invoking a component's render body twice per commit to surface impure renders — `recordRender()` counts render-body calls, so a roughly 2x dev/production ratio is exactly what StrictMode predicts, not a discovery that the dev numbers were wrong. Neither number is "more correct"; they're counting slightly different things.
+- **JS heap dropped sharply** (9.5-28 MB here vs 56-68 MB in dev) — expected, and not primarily a benchmark finding: production builds strip dev-only React internals, PropTypes checks, and the extra fiber bookkeeping StrictMode's double-render needs, on top of a smaller, minified bundle. The **shape** carries over though: still no runaway growth or clear trend with load, i.e. still no evidence of a leak in this window.
+- **Zustand's heap max at 5000 msg/sec (28.0 MB) is the one wide min-max spread in this table** — worth flagging rather than smoothing over: min was 10.7 MB, so one of the three runs measured heap well above the other two. Consistent with GC timing variance at the moment the single end-of-soak sample was taken (heap is sampled once, not averaged over the soak), not a rate-dependent effect specific to that cell.
+- **Caveat on this comparison**: this pass used Playwright's bundled headless Chromium; the dev-mode pass documented `channel: "chrome"` (real installed Google Chrome). Browser choice is therefore a second variable changing alongside dev-vs-production, not a clean single-variable swap — noted here rather than presented as more rigorous than it is.
+
+Re-running: `pnpm --filter @trading-ui-lab/dashboard run benchmark:production` (rebuilds, starts a production server on `:3100`, and runs the full matrix unattended — takes roughly 15-20 minutes end to end).
+
 ---
 
 ## Multi-symbol dashboard: firehose vs windowed subscriptions
@@ -147,6 +198,51 @@ either read the PerfOverlay directly or drive a Playwright script using
 (the method used above) — filter frames to the
 `data-stream.binance.vision` connection specifically, since `next dev`'s
 HMR socket is also on the page.
+
+### Production build
+
+Unlike the order book comparison, this one was never blocked on
+`next dev` for a real reason — both live pages connect straight to
+Binance regardless of build mode, and the only thing dev mode bought
+was a PerfOverlay render (needed here only for the incidental
+render-count observation, not the network numbers this section is
+actually about). So this was moved to a production build too, as part
+of the same `benchmark-production.ts` script's second phase, once the
+PerfOverlay could render in a `benchMode` production build (see the
+order book section above for that mechanism) — nothing about it was
+impractical, unlike the order book comparison there was no load
+generator to keep unbuilt either way.
+
+One methodology change alongside the build switch: the original dev
+pass's "scrolling" phase was captured with an ad hoc, organic scroll
+session. This pass instead runs a fixed, scripted scroll (6 mouse-wheel
+bursts of 800px with a 600ms pause between each, long enough for
+variant B's 300ms debounce to settle) so the two runs are directly
+comparable to each other, at the cost of covering less list distance
+than the original organic session did.
+
+Run 2026-07-31, production build, 2 consecutive passes:
+
+| Variant | Phase | Run | Messages/sec | Bytes/sec | SUBSCRIBE frames | UNSUBSCRIBE frames | Symbols subscribed | Symbols unsubscribed |
+|---|---|---|---|---|---|---|---|---|
+| A (firehose) | At rest | 1 | 1.00 | 12,896 | - | - | - | - |
+| A (firehose) | At rest | 2 | 1.00 | 11,170 | - | - | - | - |
+| A (firehose) | Scrolling | 1 | 1.00 | 10,033 | 0 | 0 | 0 | 0 |
+| A (firehose) | Scrolling | 2 | 1.00 | 13,191 | 0 | 0 | 0 | 0 |
+| B (windowed) | At rest | 1 | 1.45 | 562 | 0 | 0 | 0 | 0 |
+| B (windowed) | At rest | 2 | 0.85 | 328 | 0 | 0 | 0 | 0 |
+| B (windowed) | Scrolling | 1 | 1.60 | 408 | 6 | 6 | 133 | 125 |
+| B (windowed) | Scrolling | 2 | 1.05 | 191 | 6 | 6 | 133 | 125 |
+
+**How this compares to the dev-mode pass above:**
+
+- **Basically the same, as expected, for variant A**: still a flat ~1 msg/sec regardless of phase, bytes/sec still in the same rough band (10-13 KB/sec here vs 14-16 KB/sec before — both are one machine's live-market sample, not a controlled input, so this is within the run-to-run variance the original section already called out, not a production-build effect). The core claim — a combined firehose stream's cost is flat and scroll-independent — holds identically under a production build, which is exactly what should happen for a comparison that was never actually about dev-vs-production.
+- **Variant B is still 15-30x cheaper than A at rest** (328-562 B/sec vs 11,170-12,896 B/sec), consistent with the dev-mode finding.
+- **SUBSCRIBE/UNSUBSCRIBE churn is identical between the two production runs** (133 symbols subscribed, 125 unsubscribed, both times) — a direct consequence of the scripted scroll being deterministic, unlike the dev pass's organic session (which varied 390-642 symbols run to run). This is a property of the new methodology's reproducibility, not a claim that real scroll behavior is this consistent.
+- **Absolute churn count is lower here (133 vs 390-642)** because the fixed scripted scroll (6 bursts × 800px) covers less list distance than the original ad hoc session did — a methodology difference, not a production-build effect. A future pass could script a longer or more aggressive scroll to get closer to the original session's coverage while keeping the reproducibility win.
+- **Not newly measured here either**: the same gaps the dev-mode section already listed (sessions longer than 20s, a genuinely fast fling) — the production-build switch didn't close those, only the dev-vs-production gap itself.
+
+Re-running: the same `pnpm --filter @trading-ui-lab/dashboard run benchmark:production` command as the order book section runs this phase automatically afterward, against the same production server.
 
 ---
 

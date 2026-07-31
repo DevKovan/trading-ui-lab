@@ -1,14 +1,24 @@
 let renderCount = 0;
 
 /**
+ * True outside production, or in a production build that explicitly opts
+ * in via `NEXT_PUBLIC_BENCH_MODE=1` (set only for a locally-built
+ * benchmark server, never the real deployed production build — see
+ * PerfOverlay.tsx and next.config.mjs for the same flag). Both env reads
+ * are inlined by the bundler, so this is dead code elsewhere, not a
+ * runtime check.
+ */
+export function isPerfTrackingEnabled(): boolean {
+  return process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_BENCH_MODE === "1";
+}
+
+/**
  * Called from a row component's render body to count real React renders —
  * the same signal the PLAN.md §5 benchmark table reports as
- * "re-renders/sec". A no-op in production builds (NODE_ENV is inlined by
- * the bundler, so this branch is dead code there, not a runtime check) so
- * the counting has zero cost outside dev/benchmark use.
+ * "re-renders/sec". A no-op outside dev/benchmark use.
  */
 export function recordRender(): void {
-  if (process.env.NODE_ENV === "production") {
+  if (!isPerfTrackingEnabled()) {
     return;
   }
   renderCount += 1;

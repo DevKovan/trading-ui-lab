@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { consumeRenderCount } from "./renderStats";
+import { consumeRenderCount, isPerfTrackingEnabled } from "./renderStats";
 
 /**
  * Always-on FPS + row-render-rate HUD, dev-only (PLAN.md §5's "Custom FPS
@@ -10,8 +10,11 @@ import { consumeRenderCount } from "./renderStats";
  * the render-rate number come from the same clock and a tab throttled to
  * background (rAF pauses) doesn't report a misleadingly steady 60fps.
  *
- * Returns null in production builds — same NODE_ENV-inlining rationale as
- * renderStats.ts, so this HUD and its rAF loop are dead code outside dev.
+ * Returns null in production builds, unless `NEXT_PUBLIC_BENCH_MODE=1` was
+ * set at build time — see renderStats.ts's isPerfTrackingEnabled and
+ * next.config.mjs's matching `benchMode` CSP allowance. That flag is only
+ * ever set for a locally-built benchmark server, never the real deployed
+ * production build, so the public site never shows this HUD.
  */
 export function PerfOverlay() {
   const [fps, setFps] = useState(0);
@@ -20,7 +23,7 @@ export function PerfOverlay() {
   const lastTickRef = useRef(0);
 
   useEffect(() => {
-    if (process.env.NODE_ENV === "production") {
+    if (!isPerfTrackingEnabled()) {
       return;
     }
     let rafHandle: number;
@@ -42,7 +45,7 @@ export function PerfOverlay() {
     return () => cancelAnimationFrame(rafHandle);
   }, []);
 
-  if (process.env.NODE_ENV === "production") {
+  if (!isPerfTrackingEnabled()) {
     return null;
   }
 
