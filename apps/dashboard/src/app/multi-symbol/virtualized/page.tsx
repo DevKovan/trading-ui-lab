@@ -48,6 +48,7 @@ export default function MultiSymbolVirtualizedExplainerPage() {
       title="Multi-Symbol Dashboard"
       technique="react-window + Zustand"
       liveHref="/multi-symbol/virtualized/live"
+      videoSrc="/media/multi-symbol-virtualized.webm"
     >
       <ExplainerSection title="What this demonstrates">
         <p>

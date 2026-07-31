@@ -155,6 +155,6 @@ test("navigating from the home page reaches the order book route", async ({ page
   await page.goto("/");
   // Both variant tiles are titled "Order Book" (Zustand and Jotai each get
   // their own card) — scoped to the technique subtitle to disambiguate.
-  await page.getByRole("link", { name: "Order Book Zustand + selectors" }).click();
+  await page.getByRole("link", { name: /Zustand \+ selectors/ }).click();
   await expect(page).toHaveURL(/\/orderbook\/zustand/);
 });

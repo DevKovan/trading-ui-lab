@@ -1,4 +1,9 @@
 const isDev = process.env.NODE_ENV !== "production";
+// Explicit, defaults-off build flag for a locally-built production server
+// used to re-run the benchmark against `next build && next start` (see
+// BENCHMARK.md's "production build" methodology). Never set on the real
+// deployed production build, so the public site's CSP is unaffected.
+const benchMode = process.env.NEXT_PUBLIC_BENCH_MODE === "1";
 
 const CSP = [
   "default-src 'self'",
@@ -16,11 +21,11 @@ const CSP = [
   // only third-party network access this app makes. data-api/data-stream
   // .binance.vision is the unrestricted market-data mirror (see
   // binanceDepthFeed.ts), not api.binance.com/stream.binance.com directly.
-  // Dev-only extra: localhost origins, so a `?bench=1` benchmark run
-  // (PLAN.md §5) can point at the synthetic load generator
-  // (packages/load-generator) instead of real Binance — never present in
-  // the production CSP, same isDev gating as 'unsafe-eval' above.
-  `connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision${isDev ? " http://localhost:* ws://localhost:*" : ""}`,
+  // Localhost origins are allowed in dev, or in a `benchMode` production
+  // build, so a `?bench=1` benchmark run (PLAN.md §5) can point at the
+  // synthetic load generator (packages/load-generator) instead of real
+  // Binance — never present in the real deployed production CSP.
+  `connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision${isDev || benchMode ? " http://localhost:* ws://localhost:*" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'none'",

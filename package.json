@@ -6,6 +6,9 @@
     "node": ">=20"
   },
   "packageManager": "pnpm@11.5.3",
+  "scripts": {
+    "dev": "pnpm --filter @trading-ui-lab/dashboard dev"
+  },
   "devDependencies": {
     "typescript": "^5.6.3",
     "vitest": "^2.1.4"

@@ -34,7 +34,12 @@ const STAGES: ArchitectureStage[] = [
 
 export default function OrderBookZustandExplainerPage() {
   return (
-    <ExplainerLayout title="Order Book" technique="Zustand + selectors" liveHref="/orderbook/zustand/live">
+    <ExplainerLayout
+      title="Order Book"
+      technique="Zustand + selectors"
+      liveHref="/orderbook/zustand/live"
+      videoSrc="/media/orderbook-zustand.webm"
+    >
       <ExplainerSection title="What this demonstrates">
         <p>
           Order book depth is naturally small and bounded, roughly 20 rows a side for the top of a live book. That

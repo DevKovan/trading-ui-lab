@@ -1,75 +1,62 @@
 # Trading UI Lab
 
-**[Live demo →](https://trading-ui-lab-dashboard.vercel.app)**
+**Subscription granularity — not state library choice — determines whether a real-time UI survives high-frequency updates.**
 
-[![CI](https://github.com/DevKovan/trading-ui-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/DevKovan/trading-ui-lab/actions/workflows/ci.yml)
+A rendering-performance lab built around one question: when a WebSocket feed pushes thousands of updates per second, what actually keeps a trading UI's frame rate intact? Four working implementations and a benchmark harness test that directly, instead of assuming an answer.
 
-A real-time trading UI portfolio piece: the same live order book and trade
-tape, built multiple times against a real Binance market-data feed, each
-build demonstrating a different React state-management / rendering
-technique and the tradeoffs behind choosing it. Full rationale for every
-technique lives in [`PLAN.md`](./PLAN.md); measured results across variants
-live in [`BENCHMARK.md`](./BENCHMARK.md).
+**[Live site →](https://trading-ui-lab-dashboard.vercel.app/)**
 
-## What's here
+## The finding
 
-| Route | Status | Technique |
-|---|---|---|
-| [`/orderbook/zustand`](https://trading-ui-lab-dashboard.vercel.app/orderbook/zustand) | done | Zustand + per-index selectors, identity-preserving reconciliation |
-| [`/orderbook/jotai`](https://trading-ui-lab-dashboard.vercel.app/orderbook/jotai) | done | Jotai, one atom per price level (`atomFamily`) |
-| `/orderbook/canvas` | not started | Imperative `<canvas>` rendering, React only for chrome |
-| `/multi-symbol/virtualized` | not started | `react-window` baseline over an unbounded symbol list |
-| `/multi-symbol/windowed` | not started | Virtualization + windowed WS subscription lifecycle |
+Across four variants — two state libraries, two rendering strategies — frame rate never dropped, even at 5,000 messages/sec into a 20-row order book. What varied was how each variant decided which row gets to re-render when one price level changes. That decision mattered far more than whether the store was Zustand or Jotai. Full numbers and method: [`/benchmark`](https://trading-ui-lab-dashboard.vercel.app/benchmark).
 
-Each order book route is doc-first: it opens on an explainer page (what the
-variant demonstrates, how its subscription model actually works, an
-architecture diagram, an animated fine-grained-reactivity visualization,
-and a real bug caught building it), with a link to the live, WS-connected
-demo at `/live`.
+## Variants — read in this order
 
-Shared across every variant: a hand-rolled WS resilience layer
-(`packages/ws-resilient-socket`) — connection state machine, snapshot +
-diff resync on reconnect, `useSyncExternalStore`-based hooks — and a
-trade tape that reuses the same feed/store regardless of which order book
-variant is mounted alongside it.
+Each one builds on a constraint the last one exposed: bounded list → unbounded list → unbounded feed, not just an unbounded list.
 
-## Repo structure
+| # | Variant | Problem it isolates | Link |
+|---|---|---|---|
+| 1 | Order Book — Zustand + selectors | Fine-grained re-renders via array reconciliation that preserves object identity for unchanged rows | [`/orderbook/zustand`](https://trading-ui-lab-dashboard.vercel.app/orderbook/zustand) |
+| 2 | Order Book — Jotai atom-per-level | Same problem, solved by giving every price level its own atom instead of reconciling an array | [`/orderbook/jotai`](https://trading-ui-lab-dashboard.vercel.app/orderbook/jotai) |
+| 3 | Multi-Symbol — react-window + Zustand | DOM cost of an unbounded symbol list (hundreds of live rows) via virtualization | [`/multi-symbol/virtualized`](https://trading-ui-lab-dashboard.vercel.app/multi-symbol/virtualized) |
+| 4 | Multi-Symbol — windowed subscriptions | Network/parse cost, not just DOM cost — subscribing only to symbols in the visible viewport | [`/multi-symbol/windowed`](https://trading-ui-lab-dashboard.vercel.app/multi-symbol/windowed) |
 
-pnpm workspaces, no build-system monorepo tool:
+## Shared mechanism across all four
 
-```
-apps/dashboard          single deployed Next.js app, one route per variant
-packages/
-  ws-resilient-socket    WS state machine, resync, shared by every variant
-  orderbook-zustand      Order book variant A
-  orderbook-jotai        Order book variant B
-  orderbook-canvas       Order book variant C (not started)
-  multi-symbol-virtualized  Multi-symbol dashboard variant A (not started)
-  multi-symbol-windowed     Multi-symbol dashboard variant B (not started)
-  shared-ui              Store-agnostic primitives shared across variants
-                          (feed configs, presentational rows, trade tape)
-```
+- **rAF batching** — the socket layer can emit 50+ times a second; every variant buffers the latest snapshot and flushes at most once per animation frame, decoupling network rate from React commit rate.
+- **Identity-preserving updates** — unchanged rows/symbols keep the same object reference across updates, so `useSyncExternalStore`-backed selectors (Zustand's and Jotai's alike) skip re-rendering them.
+- **Primitive props + `React.memo`** on leaf row components, so memoization is a cheap `Object.is` check, not an object comparison.
 
-## Local dev
+## Field notes — real bugs this caught
+
+- Zustand v5 silently dropped the equality-fn argument from `create()`; caught by reading the type definitions before wiring up a row, fixed by switching to `createWithEqualityFn`.
+- Jotai's `atomFamily` never garbage-collects on its own — a long-running book leaks one atom per price level ever seen unless `.remove()` is called explicitly when a level drops out of view.
+- A flex-column layout silently collapsed a virtualized list to zero height, a side effect of `min-height: auto`'s default on flex children — no error, just an empty box.
+- A REST snapshot and a live WS connection race on mount; a naive merge could let a slow REST response overwrite an already-live price. Caught by a unit test before it became a flicker in a live demo.
+
+## Methodology and current limitations
+
+Benchmarks run via Playwright (Chromium), 30-second soaks per (variant, load) cell after a 5-second warmup, sampling FPS and row-renders/sec every 3 seconds. The order-book comparison now has both a dev-mode single pass and a production-build pass (`next build && next start`) averaged over 3 runs per cell, kept side by side rather than one replacing the other; the multi-symbol network-cost comparison was moved to a production build too. Full method and both sets of numbers: [`BENCHMARK.md`](./BENCHMARK.md).
+
+## Stack
+
+Next.js · React 18 · TypeScript · Zustand · Jotai · react-window · Playwright · a custom WS load generator emitting Binance-shaped depth/ticker messages (`packages/load-generator`)
+
+## Running locally
 
 ```bash
+git clone https://github.com/DevKovan/trading-ui-lab.git
+cd trading-ui-lab
 pnpm install
-pnpm --filter @trading-ui-lab/dashboard dev
+pnpm dev
 ```
 
-Runs against the real Binance public market-data endpoints
-(`data-api.binance.vision` / `data-stream.binance.vision` — the
-geo-unrestricted mirror, see `packages/shared-ui/src/binanceDepthFeed.ts`),
-no API key required.
+## Roadmap
 
-## Checks
+- [x] Re-run benchmark in production build, averaged over multiple runs
+- [ ] Add a third contender: raw `useSyncExternalStore` with manual selector memoization, no library
+- [ ] Extend soak duration to the originally planned 5-minute window
 
-```bash
-pnpm -r run typecheck
-pnpm -r run test
-pnpm --filter @trading-ui-lab/dashboard exec playwright test   # e2e
-pnpm --filter @trading-ui-lab/dashboard run lhci               # Lighthouse
-```
+## License
 
-All four run in CI on every push to `main` and every PR; a deploy to
-production follows once they pass.
+MIT

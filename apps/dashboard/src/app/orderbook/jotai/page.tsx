@@ -40,7 +40,12 @@ const STAGES: ArchitectureStage[] = [
 
 export default function OrderBookJotaiExplainerPage() {
   return (
-    <ExplainerLayout title="Order Book" technique="Jotai atom-per-level" liveHref="/orderbook/jotai/live">
+    <ExplainerLayout
+      title="Order Book"
+      technique="Jotai atom-per-level"
+      liveHref="/orderbook/jotai/live"
+      videoSrc="/media/orderbook-jotai.webm"
+    >
       <ExplainerSection title="What this demonstrates">
         <p>
           Same starting constraint as the Zustand variant: order book depth is naturally bounded, roughly 20 rows a

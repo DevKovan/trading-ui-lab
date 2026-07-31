@@ -49,6 +49,6 @@ test("navigating from the home page reaches the jotai order book route", async (
   await page.goto("/");
   // Both variant tiles are titled "Order Book" (Zustand and Jotai each get
   // their own card) — scoped to the technique subtitle to disambiguate.
-  await page.getByRole("link", { name: "Order Book Jotai atom-per-level" }).click();
+  await page.getByRole("link", { name: /Jotai atom-per-level/ }).click();
   await expect(page).toHaveURL(/\/orderbook\/jotai/);
 });
