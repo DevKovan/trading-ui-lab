@@ -23,6 +23,111 @@ const ROWS: BenchmarkRow[] = [
   { variant: "Jotai", rate: 5000, fps: 120.0, rendersPerSec: 4546, heapMb: 58.3 },
 ];
 
+interface MultiSymbolRow {
+  variant: "A (firehose)" | "B (windowed)";
+  phase: "At rest" | "Scrolling";
+  run: 1 | 2;
+  msgsPerSec: number;
+  bytesPerSec: number;
+  subscribeFrames: number | null;
+  unsubscribeFrames: number | null;
+  symbolsSubscribed: number | null;
+  symbolsUnsubscribed: number | null;
+}
+
+// Mirrors BENCHMARK.md's "Multi-symbol dashboard" table exactly, same
+// single-source-of-truth rationale as the order-book table above.
+const MULTI_SYMBOL_ROWS: MultiSymbolRow[] = [
+  {
+    variant: "A (firehose)",
+    phase: "At rest",
+    run: 1,
+    msgsPerSec: 1.0,
+    bytesPerSec: 15809,
+    subscribeFrames: null,
+    unsubscribeFrames: null,
+    symbolsSubscribed: null,
+    symbolsUnsubscribed: null,
+  },
+  {
+    variant: "A (firehose)",
+    phase: "At rest",
+    run: 2,
+    msgsPerSec: 1.0,
+    bytesPerSec: 15005,
+    subscribeFrames: null,
+    unsubscribeFrames: null,
+    symbolsSubscribed: null,
+    symbolsUnsubscribed: null,
+  },
+  {
+    variant: "A (firehose)",
+    phase: "Scrolling",
+    run: 1,
+    msgsPerSec: 0.99,
+    bytesPerSec: 16124,
+    subscribeFrames: 0,
+    unsubscribeFrames: 0,
+    symbolsSubscribed: 0,
+    symbolsUnsubscribed: 0,
+  },
+  {
+    variant: "A (firehose)",
+    phase: "Scrolling",
+    run: 2,
+    msgsPerSec: 0.98,
+    bytesPerSec: 13857,
+    subscribeFrames: 0,
+    unsubscribeFrames: 0,
+    symbolsSubscribed: 0,
+    symbolsUnsubscribed: 0,
+  },
+  {
+    variant: "B (windowed)",
+    phase: "At rest",
+    run: 1,
+    msgsPerSec: 2.85,
+    bytesPerSec: 1121,
+    subscribeFrames: 0,
+    unsubscribeFrames: 0,
+    symbolsSubscribed: 0,
+    symbolsUnsubscribed: 0,
+  },
+  {
+    variant: "B (windowed)",
+    phase: "At rest",
+    run: 2,
+    msgsPerSec: 1.65,
+    bytesPerSec: 647,
+    subscribeFrames: 0,
+    unsubscribeFrames: 0,
+    symbolsSubscribed: 0,
+    symbolsUnsubscribed: 0,
+  },
+  {
+    variant: "B (windowed)",
+    phase: "Scrolling",
+    run: 1,
+    msgsPerSec: 3.75,
+    bytesPerSec: 824,
+    subscribeFrames: 18,
+    unsubscribeFrames: 19,
+    symbolsSubscribed: 390,
+    symbolsUnsubscribed: 382,
+  },
+  {
+    variant: "B (windowed)",
+    phase: "Scrolling",
+    run: 2,
+    msgsPerSec: 5.95,
+    bytesPerSec: 1394,
+    subscribeFrames: 27,
+    unsubscribeFrames: 27,
+    symbolsSubscribed: 642,
+    symbolsUnsubscribed: 634,
+  },
+];
+
 export default function BenchmarkPage() {
   return (
     <main className="container flex flex-col gap-8 py-8">
@@ -51,7 +156,7 @@ export default function BenchmarkPage() {
       <ExplainerSection title="Results — 2026-07-27">
         <ExplainerCard>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[480px] text-left text-sm">
+            <table aria-label="Order book benchmark results" className="w-full min-w-[480px] text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
                   <th className="py-2 pr-4 font-medium">Variant</th>
@@ -98,6 +203,117 @@ export default function BenchmarkPage() {
           <strong>Memory shows no runaway growth or trend with load</strong> (56-68 MB band across both variants and
           all four rates) — a sanity check against gross leaks over a 30-second window, not a long-run
           memory-stability claim.
+        </p>
+      </ExplainerSection>
+
+      <div>
+        <h2 className="text-xl font-semibold tracking-tight">Multi-symbol dashboard: firehose vs windowed</h2>
+        <p className="text-sm text-muted-foreground">
+          Variant A (react-window, full firehose) vs variant B (windowed subscriptions) under real Binance traffic
+        </p>
+      </div>
+
+      <ExplainerSection title="Method">
+        <p>
+          Unlike the order book comparison, these two variants fetch different data (A subscribes to every symbol,
+          B only to what is visible), so the differentiator measured here is network cost, not render cost. Measured
+          against the real Binance connection both live pages already use, via an ad hoc Playwright script (not
+          committed, a one-off capture run) reading <code>page.on(&quot;websocket&quot;)</code> frame events, filtered
+          to the Binance connection specifically.
+        </p>
+        <p>
+          For each (variant, phase): navigate to the live page, wait for <code>LIVE</code> plus the first symbol row,
+          warm up 5s, then measure a 20-second window, either idle (&quot;at rest&quot;) or continuously scrolling the
+          symbol list in short bursts with brief pauses (long enough for variant B&apos;s 300ms subscription
+          debounce to actually settle and fire). For variant B, every sent SUBSCRIBE/UNSUBSCRIBE frame during the
+          scroll window is parsed for its actual symbol count. Two consecutive passes are shown, not one, because
+          this is live market data and message rates vary run to run based on real exchange activity. Full
+          methodology in{" "}
+          <a
+            className="underline underline-offset-2"
+            href="https://github.com/DevKovan/trading-ui-lab/blob/main/BENCHMARK.md"
+          >
+            BENCHMARK.md
+          </a>
+          .
+        </p>
+      </ExplainerSection>
+
+      <ExplainerSection title="Results, 2026-07-30">
+        <ExplainerCard>
+          <div className="overflow-x-auto">
+            <table aria-label="Multi-symbol benchmark results" className="w-full min-w-[720px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="py-2 pr-4 font-medium">Variant</th>
+                  <th className="py-2 pr-4 font-medium">Phase</th>
+                  <th className="py-2 pr-4 font-medium">Run</th>
+                  <th className="py-2 pr-4 font-medium">Msgs/sec</th>
+                  <th className="py-2 pr-4 font-medium">Bytes/sec</th>
+                  <th className="py-2 pr-4 font-medium">SUBSCRIBE frames</th>
+                  <th className="py-2 pr-4 font-medium">UNSUBSCRIBE frames</th>
+                  <th className="py-2 pr-4 font-medium">Symbols subscribed</th>
+                  <th className="py-2 font-medium">Symbols unsubscribed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {MULTI_SYMBOL_ROWS.map((row) => (
+                  <tr
+                    key={`${row.variant}-${row.phase}-${row.run}`}
+                    className="border-b border-border/50 last:border-0"
+                  >
+                    <td className="py-2 pr-4 font-medium text-card-foreground">{row.variant}</td>
+                    <td className="py-2 pr-4 tabular-nums text-muted-foreground">{row.phase}</td>
+                    <td className="py-2 pr-4 tabular-nums text-muted-foreground">{row.run}</td>
+                    <td className="py-2 pr-4 tabular-nums text-muted-foreground">{row.msgsPerSec.toFixed(2)}</td>
+                    <td className="py-2 pr-4 tabular-nums text-muted-foreground">
+                      {row.bytesPerSec.toLocaleString()}
+                    </td>
+                    <td className="py-2 pr-4 tabular-nums text-muted-foreground">
+                      {row.subscribeFrames === null ? "-" : row.subscribeFrames}
+                    </td>
+                    <td className="py-2 pr-4 tabular-nums text-muted-foreground">
+                      {row.unsubscribeFrames === null ? "-" : row.unsubscribeFrames}
+                    </td>
+                    <td className="py-2 pr-4 tabular-nums text-muted-foreground">
+                      {row.symbolsSubscribed === null ? "-" : row.symbolsSubscribed}
+                    </td>
+                    <td className="py-2 tabular-nums text-muted-foreground">
+                      {row.symbolsUnsubscribed === null ? "-" : row.symbolsUnsubscribed}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </ExplainerCard>
+      </ExplainerSection>
+
+      <ExplainerSection title="Reading these numbers">
+        <p>
+          <strong>Variant A&apos;s message volume is flat and scroll-independent</strong>, exactly as predicted: the
+          combined firehose pushes roughly one batch per second covering every symbol regardless of what the user is
+          doing, so at-rest and scrolling numbers land in the same band (~1 msg/sec, ~14-16 KB/sec) in both runs.
+          Scrolling changes nothing about A&apos;s network cost because it was never fetching per-visible-symbol
+          data to begin with.
+        </p>
+        <p>
+          <strong>Variant B&apos;s at-rest volume is roughly 15-20x lower than A&apos;s</strong> (0.6-1.1 KB/sec vs
+          14-16 KB/sec) because only the symbols in the initial visible window are subscribed at all.
+        </p>
+        <p>
+          <strong>Variant B&apos;s SUBSCRIBE/UNSUBSCRIBE churn is the number that actually tells the scroll
+          story</strong>: zero in both directions at rest, 18-27 frames per direction covering 382-642 symbols total
+          over one 20-second scroll session. That churn is directly attributable to scroll behavior, not to load or
+          time elapsed. Variant A has no SUBSCRIBE/UNSUBSCRIBE protocol at all, its subscription is a single WS URL
+          chosen once at connect time.
+        </p>
+        <p>
+          <strong>Run-to-run variance is real</strong>: this is live market data, not a synthetic generator, so
+          variant B&apos;s rates and churn counts shift between passes based on actual exchange activity and how much
+          of the list the scroll session happened to cover. Two passes are shown specifically so that variance is
+          visible rather than hidden behind one number. Not measured: sessions longer than 20 seconds, a genuinely
+          fast fling, or a production build (measured under <code>next dev</code> so the PerfOverlay renders).
         </p>
       </ExplainerSection>
     </main>
