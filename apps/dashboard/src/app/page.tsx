@@ -102,7 +102,8 @@ export default function Home() {
       <a href="/benchmark" className="block rounded-lg border p-5 hover:bg-muted transition-colors mb-12">
         <p className="font-medium mb-1">Benchmark &rarr;</p>
         <p className="text-sm text-muted-foreground">
-          Zustand vs. Jotai under synthetic load, 100 to 5,000 msg/sec, with honest methodology caveats.
+          Two studies: Zustand vs. Jotai render cost under synthetic load, and firehose vs. windowed network cost
+          under real Binance traffic, with honest methodology caveats.
         </p>
       </a>
 
