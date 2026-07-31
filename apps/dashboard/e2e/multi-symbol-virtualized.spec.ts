@@ -162,7 +162,7 @@ test.describe("multi-symbol virtualized live page", () => {
 
   test("navigating from the home page reaches the multi-symbol route", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Multi-Symbol Dashboard react-window + Zustand" }).click();
+    await page.getByRole("link", { name: /react-window \+ Zustand/ }).click();
     await expect(page).toHaveURL(/\/multi-symbol\/virtualized$/);
   });
 });

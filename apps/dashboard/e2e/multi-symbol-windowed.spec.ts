@@ -192,7 +192,7 @@ test.describe("multi-symbol windowed live page", () => {
 
   test("navigating from the home page reaches the multi-symbol windowed route", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Multi-Symbol Dashboard Windowed subscriptions + Zustand" }).click();
+    await page.getByRole("link", { name: /windowed subscriptions/i }).click();
     await expect(page).toHaveURL(/\/multi-symbol\/windowed$/);
   });
 });
