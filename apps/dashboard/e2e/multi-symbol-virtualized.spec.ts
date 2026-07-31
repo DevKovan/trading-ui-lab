@@ -11,6 +11,16 @@ test.describe("multi-symbol virtualized explainer page", () => {
     await expect(page.getByRole("link", { name: "View live demo" })).toBeVisible();
     await expect(page.getByRole("img", { name: "Architecture diagram" })).toBeVisible();
     await expect(page.getByRole("img", { name: "Animated data flow diagram" })).toBeVisible();
+
+    const related = page.getByRole("navigation", { name: "Related pages" });
+    await expect(related).toBeVisible();
+    // The three sibling variants plus the multi-symbol benchmark study, not
+    // a link back to the current page.
+    await expect(related.getByRole("link")).toHaveCount(4);
+    await expect(related.getByRole("link", { name: /Benchmark: Multi-symbol/ })).toHaveAttribute(
+      "href",
+      "/benchmark/multi-symbol",
+    );
   });
 
   test("the live-demo link navigates to /live and the live page connects", async ({ page }) => {

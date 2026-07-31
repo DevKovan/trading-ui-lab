@@ -2,6 +2,7 @@ import { Database, Filter, LayoutGrid, Radio, Rows3, ShieldCheck, Timer } from "
 import { ArchitectureDiagram, type ArchitectureStage } from "@/components/diagrams/architecture-diagram";
 import { DataFlowDiagram } from "@/components/diagrams/data-flow-diagram";
 import { ExplainerCard, ExplainerLayout, ExplainerSection } from "@/components/explainer-layout";
+import { MULTI_SYMBOL_BENCHMARK_LINK, VARIANT_LINKS } from "@/lib/site-nav";
 
 const STAGES: ArchitectureStage[] = [
   {
@@ -55,6 +56,10 @@ export default function MultiSymbolWindowedExplainerPage() {
       technique="Windowed subscriptions + Zustand"
       liveHref="/multi-symbol/windowed/live"
       videoSrc="/media/multi-symbol-windowed.webm"
+      relatedLinks={[
+        ...VARIANT_LINKS.filter((link) => link.href !== "/multi-symbol/windowed"),
+        MULTI_SYMBOL_BENCHMARK_LINK,
+      ]}
     >
       <ExplainerSection title="What this demonstrates">
         <p>

@@ -2,6 +2,7 @@ import { Box, Database, Radio, Rows3, ShieldCheck, Timer } from "lucide-react";
 import { ArchitectureDiagram, type ArchitectureStage } from "@/components/diagrams/architecture-diagram";
 import { DataFlowDiagram } from "@/components/diagrams/data-flow-diagram";
 import { ExplainerCard, ExplainerLayout, ExplainerSection } from "@/components/explainer-layout";
+import { ORDER_BOOK_BENCHMARK_LINK, VARIANT_LINKS } from "@/lib/site-nav";
 
 const STAGES: ArchitectureStage[] = [
   { label: "Binance WS", detail: "depth diff stream, up to 50+ msgs/sec", icon: Radio, accent: "network" },
@@ -39,6 +40,10 @@ export default function OrderBookZustandExplainerPage() {
       technique="Zustand + selectors"
       liveHref="/orderbook/zustand/live"
       videoSrc="/media/orderbook-zustand.webm"
+      relatedLinks={[
+        ...VARIANT_LINKS.filter((link) => link.href !== "/orderbook/zustand"),
+        ORDER_BOOK_BENCHMARK_LINK,
+      ]}
     >
       <ExplainerSection title="What this demonstrates">
         <p>

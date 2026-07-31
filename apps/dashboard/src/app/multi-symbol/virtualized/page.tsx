@@ -2,6 +2,7 @@ import { Database, LayoutGrid, Radio, Rows3, ShieldCheck, Timer } from "lucide-r
 import { ArchitectureDiagram, type ArchitectureStage } from "@/components/diagrams/architecture-diagram";
 import { DataFlowDiagram } from "@/components/diagrams/data-flow-diagram";
 import { ExplainerCard, ExplainerLayout, ExplainerSection } from "@/components/explainer-layout";
+import { MULTI_SYMBOL_BENCHMARK_LINK, VARIANT_LINKS } from "@/lib/site-nav";
 
 const STAGES: ArchitectureStage[] = [
   {
@@ -49,6 +50,10 @@ export default function MultiSymbolVirtualizedExplainerPage() {
       technique="react-window + Zustand"
       liveHref="/multi-symbol/virtualized/live"
       videoSrc="/media/multi-symbol-virtualized.webm"
+      relatedLinks={[
+        ...VARIANT_LINKS.filter((link) => link.href !== "/multi-symbol/virtualized"),
+        MULTI_SYMBOL_BENCHMARK_LINK,
+      ]}
     >
       <ExplainerSection title="What this demonstrates">
         <p>
