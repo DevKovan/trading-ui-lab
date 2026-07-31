@@ -34,6 +34,122 @@ Re-running: start the load generator (`pnpm --filter @trading-ui-lab/load-genera
 
 ---
 
+## Multi-symbol dashboard: firehose vs windowed subscriptions
+
+Unlike the order book comparison, variants A and B here don't fetch
+identical data — A subscribes to every symbol via one combined firehose
+stream, B only subscribes to whichever symbols are currently visible. So
+the differentiator worth measuring is **network cost** (message volume,
+bytes received, and for B, actual SUBSCRIBE/UNSUBSCRIBE churn while
+scrolling), not render cost (FPS/renders-per-sec, which the order book
+comparison already covers and which isn't the interesting variable when
+both variants apply the same rendering technique).
+
+**Harness.** `packages/load-generator` only speaks the order book's
+`depthUpdate`/REST-snapshot protocol — it has no `!miniTicker@arr` combined
+stream and no SUBSCRIBE/UNSUBSCRIBE RPC support, so reusing it here would
+mean building a second synthetic protocol from scratch. Instead this was
+measured directly against the real Binance connection both live pages
+already use (`wss://data-stream.binance.vision/ws/!miniTicker@arr` for A,
+`wss://data-stream.binance.vision/ws` + SUBSCRIBE/UNSUBSCRIBE for B) via an
+ad hoc Playwright script (not committed — same as the order book
+benchmark's original capture run, this is a one-off measurement pass, not
+reusable test infrastructure) using `page.on("websocket")` frame events.
+Frames are filtered to the Binance connection only (`next dev`'s own HMR
+websocket on the same page otherwise pollutes the counts). For each
+(variant, phase): navigate to the live page, wait for `LIVE` plus the
+first symbol row, warm up 5s, then measure a 20s window — either idle
+("at rest") or continuously scrolling the symbol list in short bursts with
+brief pauses between them (a debounce-plus-pause pattern chosen because
+the windowed variant's subscription debounce is 300ms; an unbroken
+scroll never lets it settle, which understates real churn). For variant B,
+every sent `SUBSCRIBE`/`UNSUBSCRIBE` frame during the scroll window is
+parsed and its `params` array length summed, giving actual
+symbols-subscribed and symbols-unsubscribed counts for the session, not
+just frame counts. Run against real, live market data (not a synthetic
+feed), so message rates reflect actual Binance activity at the time of the
+run and will vary run to run — two passes are shown below rather than one,
+specifically so that variance is visible instead of hidden behind a single
+number.
+
+Run 2026-07-30, `next dev` (same overlay-availability rationale as the
+order book harness), two consecutive passes:
+
+| Variant | Phase | Run | Messages/sec | Bytes/sec | SUBSCRIBE frames | UNSUBSCRIBE frames | Symbols subscribed | Symbols unsubscribed |
+|---|---|---|---|---|---|---|---|---|
+| A (firehose) | At rest | 1 | 1.00 | 15,809 | - | - | - | - |
+| A (firehose) | At rest | 2 | 1.00 | 15,005 | - | - | - | - |
+| A (firehose) | Scrolling | 1 | 0.99 | 16,124 | 0 | 0 | 0 | 0 |
+| A (firehose) | Scrolling | 2 | 0.98 | 13,857 | 0 | 0 | 0 | 0 |
+| B (windowed) | At rest | 1 | 2.85 | 1,121 | 0 | 0 | 0 | 0 |
+| B (windowed) | At rest | 2 | 1.65 | 647 | 0 | 0 | 0 | 0 |
+| B (windowed) | Scrolling | 1 | 3.75 | 824 | 18 | 19 | 390 | 382 |
+| B (windowed) | Scrolling | 2 | 5.95 | 1,394 | 27 | 27 | 642 | 634 |
+
+(A's SUBSCRIBE/UNSUBSCRIBE columns are structurally 0/blank: that variant
+has no RPC subscription protocol at all — its whole subscription is baked
+into the WS URL path once at connect time.)
+
+**Reading these numbers:**
+
+- **A's message volume is flat and scroll-independent, exactly as
+  predicted** — `!miniTicker@arr` pushes one combined batch covering every
+  live symbol roughly once a second regardless of what the user is doing,
+  so at-rest and scrolling numbers land in the same band (~1 msg/sec,
+  ~14-16 KB/sec) across both runs. Scrolling the list changes nothing
+  about A's network cost because A was never fetching per-visible-symbol
+  data to begin with — the cost is paid in full the moment the page loads,
+  for every symbol, whether the user ever scrolls to it or not.
+- **B's at-rest volume is far lower than A's** (0.6-1.1 KB/sec vs
+  14-16 KB/sec, roughly 15-20x less) because only the symbols in the
+  initial visible window are subscribed — this is the core claim the
+  windowed variant makes, and it holds up under real measurement, not
+  just architecturally.
+- **B's SUBSCRIBE/UNSUBSCRIBE churn is the number that actually tells the
+  scroll story**: 0 in both directions at rest (nothing to resubscribe
+  when the visible window isn't changing), 18-27 frames in each direction
+  covering 382-642 symbols total over one 20-second scroll session. That
+  churn is directly attributable to scroll behavior, not to load or time
+  elapsed — a session that never scrolled would show zero regardless of
+  how long it ran, which is not true of A at any load level.
+- **Run-to-run variance is real and worth stating plainly**: this is
+  live market data, not a synthetic generator, so B's message rate
+  (2.85 vs 1.65 msg/sec at rest, 3.75 vs 5.95 while scrolling) and churn
+  counts (390 vs 642 symbols) shift between passes based on actual
+  Binance activity and how much of the list the scroll session happened to
+  cover, not measurement error. A's numbers are comparatively stable
+  because a full-market combined stream averages out that per-symbol
+  noise. Two passes are shown specifically so this variance isn't hidden
+  behind a single point estimate.
+- **Not measured**: sustained scroll sessions longer than 20 seconds,
+  behavior under a genuinely fast fling (this used short bursts with
+  settling pauses, chosen to let B's 300ms debounce actually fire rather
+  than suppress every subscribe/unsubscribe behind one continuous
+  never-settling scroll), and production-build numbers (measured under
+  `next dev` so the PerfOverlay renders, same tradeoff as the order book
+  harness — network-protocol behavior itself doesn't depend on dev vs
+  production, but this wasn't independently re-verified against a
+  production build).
+- **Incidental render observation** (not the focus of this comparison,
+  but visible on the same overlay used for the order book benchmark): A's
+  row-renders/sec rose while scrolling (28 to 212-274) purely from rows
+  mounting/unmounting as react-window's window moves — expected
+  virtualization behavior, unrelated to network. B's went from
+  near-zero at rest (0-2) to ~226 while scrolling in both runs, consistent
+  with its rows re-rendering as newly-subscribed symbols receive their
+  first live tick.
+
+Re-running: start the dashboard in dev mode
+(`pnpm --filter @trading-ui-lab/dashboard dev`), open
+`/multi-symbol/virtualized/live` or `/multi-symbol/windowed/live`, and
+either read the PerfOverlay directly or drive a Playwright script using
+`page.on("websocket")` frame events for repeatable, unattended capture
+(the method used above) — filter frames to the
+`data-stream.binance.vision` connection specifically, since `next dev`'s
+HMR socket is also on the page.
+
+---
+
 ## Lighthouse: every theme preset × mode combination
 
 Run 2026-07-26 via `pnpm --filter @trading-ui-lab/dashboard lhci` (`apps/dashboard/lighthouserc.cjs`), desktop config, against a production build (`next build && next start`), driven by the `?theme=&mode=` URL params documented in `src/lib/theme-preset-script.ts`. CI gate: Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 95 — fails the build if any combination drops below. Table below is from the original single-run pass; config is now 3 runs/combination with LHCI's default median scoring (see note below) — numbers not yet refreshed against that.

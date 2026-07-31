@@ -2,15 +2,27 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test.describe("benchmark page", () => {
-  test("renders the results table and navigates from the home page", async ({ page }) => {
+  test("renders the order-book results table and navigates from the home page", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: /Benchmark/ }).click();
     await expect(page).toHaveURL(/\/benchmark$/);
 
     await expect(page.getByRole("heading", { name: "Benchmark", level: 1 })).toBeVisible();
-    const table = page.getByRole("table");
+    const table = page.getByRole("table", { name: "Order book benchmark results" });
     await expect(table).toBeVisible();
     // 2 variants x 4 load levels = 8 result rows, plus the header row.
+    await expect(table.getByRole("row")).toHaveCount(9);
+  });
+
+  test("renders the multi-symbol results table", async ({ page }) => {
+    await page.goto("/benchmark");
+
+    await expect(
+      page.getByRole("heading", { name: "Multi-symbol dashboard: firehose vs windowed", level: 2 }),
+    ).toBeVisible();
+    const table = page.getByRole("table", { name: "Multi-symbol benchmark results" });
+    await expect(table).toBeVisible();
+    // 2 variants x 2 phases x 2 runs = 8 result rows, plus the header row.
     await expect(table.getByRole("row")).toHaveCount(9);
   });
 
